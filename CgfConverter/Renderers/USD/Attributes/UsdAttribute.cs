@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Globalization;
+using System.Numerics;
 using System.Collections;
 using System.Linq;
 
@@ -39,6 +41,14 @@ public class UsdAttribute<T> : UsdAttribute
     public override string Serialize(int indentLevel)
     {
         string indent = new string(' ', indentLevel * 4);
+        string uniform = IsUniform ? "uniform " : "";
+        var inv = CultureInfo.InvariantCulture;
+        // USD writes vectors as (x, y, z) and quaternions as (w, x, y, z).
+        if (Value is Vector3 v)
+            return string.Create(inv, $"{indent}{uniform}float3 {Name} = ({v.X}, {v.Y}, {v.Z})");
+        if (Value is Quaternion q)
+            return string.Create(inv, $"{indent}{uniform}quatf {Name} = ({q.W}, {q.X}, {q.Y}, {q.Z})");
+
         var typeName = Value switch
         {
             bool => "bool",
@@ -58,7 +68,7 @@ public class UsdAttribute<T> : UsdAttribute
         }
         else
         {
-            return $"{indent}{typeName} {Name} = {Value}";
+            return string.Create(inv, $"{indent}{uniform}{typeName} {Name} = {Value}");
         }
     }
 }
