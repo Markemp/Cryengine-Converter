@@ -16,7 +16,7 @@
 #define MyAppExeName "cgf-converter.exe"
 
 ; Path to the published binary, relative to this script.
-#define PublishDir "..\cgf-converter\bin\Release\net9.0\win-x64\publish"
+#define PublishDir "..\cgf-converter\bin\Release\net10.0\win-x64\publish"
 
 [Setup]
 ; AppId uniquely identifies this application.

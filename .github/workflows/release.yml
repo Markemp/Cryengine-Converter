@@ -111,7 +111,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Run unit tests
         run: dotnet test --filter TestCategory=unit --configuration Release
@@ -145,7 +145,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cgf-converter-unsigned
-          path: cgf-converter\bin\Release\net9.0\win-x64\publish\cgf-converter.exe
+          path: cgf-converter\bin\Release\net10.0\win-x64\publish\cgf-converter.exe
 
       - name: Sign cgf-converter.exe
         uses: signpath/github-action-submit-signing-request@v1
@@ -160,7 +160,7 @@ jobs:
           # Production cert requires manual approval; action's default poll
           # timeout (10 min) is far too short. Wait up to 6h for a reviewer.
           wait-for-completion-timeout-in-seconds: 21600
-          output-artifact-directory: cgf-converter\bin\Release\net9.0\win-x64\publish\signed
+          output-artifact-directory: cgf-converter\bin\Release\net10.0\win-x64\publish\signed
 
       - name: Replace unsigned exe with signed
         # SignPath's action may return the signed PE bare, or wrapped in a zip,
@@ -169,7 +169,7 @@ jobs:
         # wherever it actually landed and copy it over the unsigned original.
         shell: pwsh
         run: |
-          $signedDir = "cgf-converter\bin\Release\net9.0\win-x64\publish\signed"
+          $signedDir = "cgf-converter\bin\Release\net10.0\win-x64\publish\signed"
           Write-Host "Contents of $signedDir :"
           Get-ChildItem $signedDir -Recurse | Select-Object FullName, Length | Format-Table -AutoSize
 
@@ -185,7 +185,7 @@ jobs:
           if (-not $signed) { Write-Error "Signed cgf-converter.exe not found under $signedDir"; exit 1 }
           Write-Host "Using signed exe at $($signed.FullName)"
           Copy-Item $signed.FullName `
-                    "cgf-converter\bin\Release\net9.0\win-x64\publish\cgf-converter.exe" -Force
+                    "cgf-converter\bin\Release\net10.0\win-x64\publish\cgf-converter.exe" -Force
 
       - name: Compile installer with Inno Setup
         # Inno Setup is preinstalled on the windows-latest runner image.
@@ -246,9 +246,9 @@ jobs:
         run: |
           $stage = "release-assets"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
-          Copy-Item "cgf-converter\bin\Release\net9.0\win-x64\publish\cgf-converter.exe"     $stage\
-          Copy-Item "cgf-converter\bin\Release\net9.0\win-x64\publish\cgf-converter.pdb"     $stage\
-          Copy-Item "cgf-converter\bin\Release\net9.0\win-x64\publish\CgfConverter.pdb"      $stage\
+          Copy-Item "cgf-converter\bin\Release\net10.0\win-x64\publish\cgf-converter.exe"     $stage\
+          Copy-Item "cgf-converter\bin\Release\net10.0\win-x64\publish\cgf-converter.pdb"     $stage\
+          Copy-Item "cgf-converter\bin\Release\net10.0\win-x64\publish\CgfConverter.pdb"      $stage\
           Copy-Item "installer\output\cgf-converter-setup-${{ steps.version.outputs.version }}.exe" $stage\
           Get-ChildItem $stage | Format-Table Name, Length
 

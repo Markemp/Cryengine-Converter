@@ -1,0 +1,16 @@
+<Project>
+  <!--
+    Microsoft.XmlSerializer.Generator starts its tool with `dotnet Microsoft.XmlSerializer.Generator`,
+    a DotNetCliToolReference, which the .NET 10 SDK no longer resolves. This replaces the package's
+    target (Directory.Build.targets is imported after package targets) and runs the tool with
+    `dotnet exec`. Without it the converter falls back to building the Collada serializer at runtime.
+    Remove once the package launches the tool another way.
+  -->
+  <Target Name="GenerateSerializationAssembly" AfterTargets="Build" Inputs="@(ReferencePath);@(IntermediateAssembly)" Outputs="$(_SerializerDllIntermediateFolder)">
+    <Delete Files="$(_SerializerDllIntermediateFolder);$(_SerializerPdbIntermediateFolder);$(_SerializerCsIntermediateFolder)" />
+    <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; exec &quot;$(PkgMicrosoft_XmlSerializer_Generator)\lib\netstandard2.0\dotnet-Microsoft.XmlSerializer.Generator.dll&quot; &quot;$(IntermediateOutputPath)$(AssemblyName)$(TargetExt)&quot; --force --quiet $(_SgenRspFilePath)" />
+    <Csc OutputAssembly="$(_SerializerDllIntermediateFolder)" References="@(ReferencePath);@(IntermediateAssembly)" Optimize="$(Optimize)" EmitDebugInformation="$(DebugSymbols)" Sources="$(_SerializerCsIntermediateFolder);$(_SerializerCsAssemblyInfoIntermediateFolder)" TargetType="Library" ToolExe="$(CscToolExe)" ToolPath="$(CscToolPath)" DisabledWarnings="$(_SerializationAssemblyDisabledWarnings)" />
+    <Copy SourceFiles="$(_SerializerDllIntermediateFolder)" DestinationFolder="$(OutputPath)" />
+    <Delete Files="$(_SgenRspFilePath)" />
+  </Target>
+</Project>
