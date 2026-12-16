@@ -6,7 +6,7 @@ public abstract class ChunkGlobalAnimationHeaderCAF : Chunk
 {
     public uint Flags;
 
-    public string FilePath;  // fixed 256 bytes
+    public string FilePath = null!;  // fixed 256 bytes
     public uint FilePathCRC32;
     public uint FilePathDBACRC32;
 

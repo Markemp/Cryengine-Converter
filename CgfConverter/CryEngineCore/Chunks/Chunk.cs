@@ -13,10 +13,10 @@ public abstract class Chunk : IBinaryChunk
     protected static Random rnd = new();
     protected static HashSet<int> alreadyPickedRandoms = new();
 
-    private readonly static Dictionary<Type, Dictionary<uint, Func<Chunk>>> _chunkFactoryCache = new() { };
+    private readonly static Dictionary<Type, Dictionary<uint, Func<Chunk>?>> _chunkFactoryCache = new() { };
 
-    internal ChunkHeader _header;
-    internal Model _model;
+    internal ChunkHeader _header = null!;
+    internal Model _model = null!;
 
     internal uint VersionRaw;
     internal bool IsBigEndian => (VersionRaw & 0x80000000u) != 0;
@@ -94,13 +94,13 @@ public abstract class Chunk : IBinaryChunk
 
     public static T New<T>(uint version) where T : Chunk
     {
-        Func<Chunk> factory;
+        Func<Chunk>? factory;
 
         lock (_chunkFactoryCache)
         {
             if (!_chunkFactoryCache.TryGetValue(typeof(T), out var versionMap))
             {
-                versionMap = new Dictionary<uint, Func<Chunk>> { };
+                versionMap = new Dictionary<uint, Func<Chunk>?> { };
                 _chunkFactoryCache[typeof(T)] = versionMap;
             }
 
@@ -116,14 +116,14 @@ public abstract class Chunk : IBinaryChunk
                         && type.Name == string.Format("{0}_{1:X}", typeof(T).Name, version));
 
                 if (targetType != null)
-                    factory = () => Activator.CreateInstance(targetType) as T;
+                    factory = () => (Activator.CreateInstance(targetType) as T)!;
 
                 _chunkFactoryCache[typeof(T)][version] = factory;
             }
         }
 
         if (factory != null)
-            return factory.Invoke() as T;
+            return (factory.Invoke() as T)!;
 
         throw new NotSupportedException($"Version {version:X} of {typeof(T).Name} is not supported");
     }

@@ -101,7 +101,7 @@ public partial class BaseGltfRenderer
             .ToList();
         foreach (var animChunk in animChunks)
         {
-            var keyTimeAccessors = animChunk.Animations.SelectMany(x =>
+            var keyTimeAccessors = animChunk.Animations!.SelectMany(x =>
                     x.Controllers
                         .Where(y => y.HasPosTrack)
                         .Select(y => y.PosKeyTimeTrack)
@@ -110,32 +110,32 @@ public partial class BaseGltfRenderer
                 .ToDictionary(i => i, i =>
                     AddAccessor(
                         $"animation/time/{i}", -1, null,
-                        animChunk.KeyTimes[i].Select(x => (x - animChunk.KeyTimes[i][0]) / 30f).ToArray()));
+                        animChunk.KeyTimes![i].Select(x => (x - animChunk.KeyTimes[i][0]) / 30f).ToArray()));
 
-            var keyPositionAccessors = animChunk.Animations.SelectMany(x =>
+            var keyPositionAccessors = animChunk.Animations!.SelectMany(x =>
                     x.Controllers.Where(y => y.HasPosTrack).Select(y => y.PosTrack))
                 .Distinct()
                 .ToDictionary(i => i, i =>
                     AddAccessor(
                         $"animation/translation/{i}", -1, null,
-                        animChunk.KeyPositions[i].Select(SwapAxesForPosition).ToArray()));
+                        animChunk.KeyPositions![i].Select(SwapAxesForPosition).ToArray()));
 
-            var keyRotationAccessors = animChunk.Animations.SelectMany(x =>
+            var keyRotationAccessors = animChunk.Animations!.SelectMany(x =>
                     x.Controllers.Where(y => y.HasRotTrack).Select(y => y.RotTrack))
                 .Distinct()
                 .ToDictionary(i => i, i =>
                     AddAccessor(
                         $"animation/rotation/{i}", -1, null,
-                        animChunk.KeyRotations[i].Select(SwapAxesForAnimations).ToArray()));
+                        animChunk.KeyRotations![i].Select(SwapAxesForAnimations).ToArray()));
 
             // Debug: log turret_arm rotation (CtrlID = 0x9384FC75)
-            foreach (var anim in animChunk.Animations)
+            foreach (var anim in animChunk.Animations!)
             {
                 foreach (var controller in anim.Controllers)
                 {
                     if (controller.ControllerID == 0x9384FC75 && controller.HasRotTrack)
                     {
-                        var rawRot = animChunk.KeyRotations[controller.RotTrack][0];
+                        var rawRot = animChunk.KeyRotations![controller.RotTrack][0];
                         var swappedRot = SwapAxesForAnimations(rawRot);
                         Log.I($"glTF DBA turret_arm frame 0: raw quat = ({rawRot.X:F6}, {rawRot.Y:F6}, {rawRot.Z:F6}, {rawRot.W:F6})");
                         Log.I($"glTF DBA turret_arm frame 0: swapped quat = ({swappedRot.X:F6}, {swappedRot.Y:F6}, {swappedRot.Z:F6}, {swappedRot.W:F6})");
@@ -380,7 +380,7 @@ public partial class BaseGltfRenderer
         Dictionary<uint, Vector3> controllerIdToRestTranslation,
         Dictionary<uint, Quaternion> controllerIdToRestRotation)
     {
-        foreach (var bone in skinningInfo.CompiledBones)
+        foreach (var bone in skinningInfo.CompiledBones!)
         {
             // Compute local transform in CryEngine space (same as skeleton creation)
             Matrix4x4 localMatrix;

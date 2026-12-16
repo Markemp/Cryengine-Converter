@@ -36,7 +36,7 @@ public partial class UsdRenderer
         jointPaths = new List<string>();
         bonePathMap = new Dictionary<CompiledBone, string>();
         var usedPaths = new HashSet<string>();
-        BuildJointPaths(_cryData.SkinningInfo.RootBone, "", jointPaths, bonePathMap, usedPaths);
+        BuildJointPaths(_cryData.SkinningInfo!.RootBone, "", jointPaths, bonePathMap, usedPaths);
 
         // Build controller ID to joint path mapping for animation binding
         // Add both stored controller IDs and computed CRC32 hashes of bone names
@@ -72,7 +72,7 @@ public partial class UsdRenderer
         // - IntSkinVertex.BoneMapping.BoneIndex contains indices into CompiledBones array order
         // - USD skel:jointIndices expects indices into jointPaths array order
         // - These orders may differ due to depth-first vs linear traversal
-        var compiledBones = _cryData.SkinningInfo.CompiledBones;
+        var compiledBones = _cryData.SkinningInfo.CompiledBones!;
         compiledBoneIndexToJointIndex = new int[compiledBones.Count];
 
         // Build reverse lookup from path to jointPaths index
@@ -141,7 +141,7 @@ public partial class UsdRenderer
         bonePathMap[bone] = bonePath;
 
         // Recursively process children
-        var childBones = _cryData.SkinningInfo.GetChildBones(bone);
+        var childBones = _cryData.SkinningInfo!.GetChildBones(bone);
         foreach (var childBone in childBones)
         {
             BuildJointPaths(childBone, bonePath, jointPaths, bonePathMap, usedPaths);
@@ -252,7 +252,7 @@ public partial class UsdRenderer
     private void AddSkinningAttributes(UsdMesh meshPrim, ChunkNode nodeChunk, IEnumerable<MeshSubset>? subsets = null, Matrix4x4? geomBindTransform = null)
     {
         // Get skinning data
-        var skinningInfo = _cryData.SkinningInfo;
+        var skinningInfo = _cryData.SkinningInfo!;
 
         // Ensure we have the bone index mapping (set up by CreateSkeleton)
         if (_compiledBoneIndexToJointIndex is null)
@@ -275,7 +275,7 @@ public partial class UsdRenderer
         if (skinningInfo.HasIntToExtMapping && skinningInfo.IntVertices != null)
         {
             // Use Ext2IntMap to properly map skinning data to mesh vertices
-            foreach (var extIndex in skinningInfo.Ext2IntMap)
+            foreach (var extIndex in skinningInfo.Ext2IntMap!)
             {
                 var intVertex = skinningInfo.IntVertices[extIndex];
 
@@ -356,7 +356,7 @@ public partial class UsdRenderer
         if (meshPrim.Properties != null && meshPrim.Properties.Count > 0)
         {
             // Update existing properties to include SkelBindingAPI
-            meshPrim.Properties[0].Properties["apiSchemas"] = "[\"MaterialBindingAPI\", \"SkelBindingAPI\"]";
+            meshPrim.Properties[0].Properties!["apiSchemas"] = "[\"MaterialBindingAPI\", \"SkelBindingAPI\"]";
         }
         else
             meshPrim.Properties = [new UsdProperty(skelBindingApi, true)];

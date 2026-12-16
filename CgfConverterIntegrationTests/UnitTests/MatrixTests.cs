@@ -52,35 +52,35 @@ public class MatrixTests
     [TestMethod]
     public void SC_Avenger_NodeTransformTests()
     {
-        AssertExtensions.AreEqual(Matrix4x4.Transpose(doorTransform), expectedDoorTransform, 0.000005f);
+        NumericAssert.AreEqual(Matrix4x4.Transpose(doorTransform), expectedDoorTransform, 0.000005f);
     }
 
     [TestMethod]
     public void BonesFromW2BWorldToBoneHasCorrectBPM()
     {
-        AssertExtensions.AreEqual(correctBone0BPMMatrix, givenBone0W2B, TestUtils.delta);
-        AssertExtensions.AreEqual(correctBone1BPMMatrix, givenBone1W2B, TestUtils.delta);
-        AssertExtensions.AreEqual(correctBone2BPMMatrix, givenBone2W2B, TestUtils.delta);
+        NumericAssert.AreEqual(correctBone0BPMMatrix, givenBone0W2B, TestUtils.delta);
+        NumericAssert.AreEqual(correctBone1BPMMatrix, givenBone1W2B, TestUtils.delta);
+        NumericAssert.AreEqual(correctBone2BPMMatrix, givenBone2W2B, TestUtils.delta);
     }
 
     [TestMethod]
     public void LocalTransformBone0FromB2W()
     {
-        AssertExtensions.AreEqual(correctBone0Matrix4x4ForVisualScene, givenBone0B2W, TestUtils.delta);
+        NumericAssert.AreEqual(correctBone0Matrix4x4ForVisualScene, givenBone0B2W, TestUtils.delta);
     }
 
     [TestMethod]
     public void LocalTransformBone1()
     {
         var actualLocalTransform = Matrix4x4Extensions.CreateLocalTransformFromB2W(givenBone0B2W, givenBone1B2W);
-        AssertExtensions.AreEqual(correctBone1Matrix4x4ForVisualScene, actualLocalTransform, 0.000005);
+        NumericAssert.AreEqual(correctBone1Matrix4x4ForVisualScene, actualLocalTransform, 0.000005);
     }
 
     [TestMethod]
     public void LocalTransformBone2()
     {
         var actualLocalTransform = Matrix4x4Extensions.CreateLocalTransformFromB2W(givenBone1B2W, givenBone2B2W);
-        AssertExtensions.AreEqual(correctBone2Matrix4x4ForVisualScene, actualLocalTransform, 0.000005); ;
+        NumericAssert.AreEqual(correctBone2Matrix4x4ForVisualScene, actualLocalTransform, 0.000005); ;
     }
 
     [TestMethod]
@@ -141,7 +141,7 @@ public class MatrixTests
 
         Matrix4x4 actual2;
         Matrix4x4.Invert(bone1BPM, out actual2);
-        AssertExtensions.AreEqual(bone1, actual2, TestUtils.delta);
+        NumericAssert.AreEqual(bone1, actual2, TestUtils.delta);
 
         // Expected W2B for bone1
         // [-0.000089, -0,        -1,        -0.000092]

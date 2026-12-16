@@ -10,18 +10,17 @@ namespace CgfConverterTests.UnitTests;
 public class CryEngineTests
 {
     [TestMethod]
-    [ExpectedException(typeof(FileNotFoundException))]
-    public void ProcessCryengineFiles_UnsupportedException()
-    {
-        var ce = new CryEngine("filename.chr", new RealFileSystem(Path.GetFullPath("datadir")));
-        ce.ProcessCryengineFiles();
-    }
-
-    [TestMethod]
-    [ExpectedException(typeof(FileNotFoundException))]
     public void ProcessCryengineFiles_FileNotFoundException()
     {
-        var ce = new CryEngine("filename.chr", new RealFileSystem(Path.GetFullPath("datadir")));
-        ce.ProcessCryengineFiles();
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var ce = new CryEngine("filename.chr", new RealFileSystem(dir.FullName));
+            Assert.ThrowsExactly<FileNotFoundException>(ce.ProcessCryengineFiles);
+        }
+        finally
+        {
+            dir.Delete(true);
+        }
     }
 }

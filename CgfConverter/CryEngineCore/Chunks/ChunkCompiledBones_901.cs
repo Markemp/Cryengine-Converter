@@ -75,7 +75,7 @@ internal class ChunkCompiledBones_901 : ChunkCompiledBones
             if (BoneList[i].ParentControllerIndex >= 0 && BoneList[i].ParentControllerIndex < BoneList.Count)
             {
                 BoneList[i].ParentBone = BoneList[BoneList[i].ParentControllerIndex];
-                BoneList[i].ParentBone.ChildIDs.Add(i);
+                BoneList[i].ParentBone!.ChildIDs.Add(i);
             }
             BoneList[i].LocalTransformMatrix = Matrix3x4.CreateFromParts(relativeQuats[i], relativeTranslations[i]);
             BoneList[i].WorldTransformMatrix = Matrix3x4.CreateFromParts(worldQuats[i], worldTranslations[i]);

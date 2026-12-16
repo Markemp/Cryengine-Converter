@@ -56,10 +56,10 @@ public partial class ColladaModelRenderer
                 foreach (var matLayer in subMat.MatLayers?.Layers ?? [])
                 {
                     int index = Array.IndexOf(subMat.MatLayers?.Layers ?? [], matLayer);
-                    colladaMaterials.Add(AddMaterialToMaterialLibrary(matLayer.Path ?? "unknown mat layer", subMat.SubMaterials[index]));
+                    colladaMaterials.Add(AddMaterialToMaterialLibrary(matLayer.Path ?? "unknown mat layer", subMat.SubMaterials![index]));
                     var effect = CreateColladaEffect(matKey, subMat);
                     if (effect is not null)
-                        colladaEffects.Add(CreateColladaEffect(matLayer.Path ?? "unknown mat layer", subMat.SubMaterials[index]));
+                        colladaEffects.Add(CreateColladaEffect(matLayer.Path ?? "unknown mat layer", subMat.SubMaterials[index])!);
                 }
             }
         }
@@ -260,7 +260,7 @@ public partial class ColladaModelRenderer
         material.Instance_Effect.URL = "#" + matName + "-effect";
 
         if (!_args.NoTextures)
-            AddTexturesToTextureLibrary(matKey, submat);
+            AddTexturesToTextureLibrary(matKey, submat!);
         return material;
     }
 
@@ -273,7 +273,7 @@ public partial class ColladaModelRenderer
         {
             // A <Texture> element with no File attribute deserializes to File == null (issue #263).
             // It cannot produce an <image>, so skip it rather than crash in ResolveTextureFile.
-            if (string.IsNullOrWhiteSpace(submat.Textures[i].File))
+            if (string.IsNullOrWhiteSpace(submat!.Textures![i].File))
             {
                 Log.D($"Texture (Map={submat.Textures[i].Map}) on material \"{submat.Name}\" has no file path; skipping");
                 continue;
@@ -288,7 +288,7 @@ public partial class ColladaModelRenderer
                 Init_From = new ColladaInitFrom()
             };
             // TODO: Refactor to use fully qualified path, and to use Pack File System.
-            var textureFile = ResolveTextureFile(submat.Textures[i].File, _args.PackFileSystem, [_cryData.ObjectDir]);
+            var textureFile = ResolveTextureFile(submat.Textures[i].File!, _args.PackFileSystem, [_cryData.ObjectDir!]);
 
             if (_args.PngTextures && File.Exists(Path.ChangeExtension(textureFile, ".png")))
                 textureFile = Path.ChangeExtension(textureFile, ".png");
@@ -309,7 +309,7 @@ public partial class ColladaModelRenderer
                 Log.W($"Error combining texture {textureFile}: {ex.Message}");
             }
 
-            textureFile = Path.GetRelativePath(daeOutputFile.DirectoryName, textureFile);
+            textureFile = Path.GetRelativePath(daeOutputFile.DirectoryName!, textureFile);
 
             textureFile = textureFile.Replace(" ", @"%20");
             image.Init_From.Uri = textureFile;
@@ -338,7 +338,7 @@ public partial class ColladaModelRenderer
         return null;
     }
 
-    private string GetMaterialName(string matKey, string submatName)
+    private string GetMaterialName(string matKey, string? submatName)
     {
         // material name is <mtlChunkName>_mtl_<submatName>
         var matfileName = Path.GetFileNameWithoutExtension(matKey);

@@ -104,8 +104,8 @@ public sealed record IvoGeometryMeshDetails
     public uint NumberOfIndices { get; set; }
     public uint NumberOfSubmeshes { get; set; }
     public int Unknown { get; set; }
-    public BoundingBox BoundingBox { get; set; }
-    public BoundingBox ScalingBoundingBox { get; set; }
+    public required BoundingBox BoundingBox { get; set; }
+    public required BoundingBox ScalingBoundingBox { get; set; }
     public VertexFormat VertexFormat { get; set; }
 }
 
@@ -115,13 +115,13 @@ public class CompiledPhysicalBone
     public uint ParentOffset;
     public uint NumChildren;
     public uint ControllerID;
-    public char[] prop;
+    public char[] prop = null!;
     public PhysicsGeometry PhysicsGeometry;
 
     // Calculated values
     public long offset;
     public uint parentID;                       // ControllerID of parent
-    public List<uint> childIDs;                 // Not part of read struct.  Contains the controllerIDs of the children to this bone.
+    public List<uint> childIDs = null!;                 // Not part of read struct.  Contains the controllerIDs of the children to this bone.
 
     public void ReadCompiledPhysicalBone(BinaryReader b)
     {
@@ -136,13 +136,6 @@ public class CompiledPhysicalBone
 
         childIDs = new List<uint>();               // Calculated
     }
-}
-
-public struct InitialPosMatrix
-{
-    // A bone initial position matrix.
-    Matrix3x3 Rotation;              // type="Matrix33">
-    Vector3 Position;                // type="Vector3">
 }
 
 public struct BoneLink
@@ -182,32 +175,10 @@ public class DirectionalBlends
 
 #region Skinning Structures
 
-public struct BoneEntity
-{
-    readonly int Bone_Id;                 //" type="int">Bone identifier.</add>
-    readonly int Parent_Id;               //" type="int">Parent identifier.</add>
-    readonly int Num_Children;            //" type="uint" />
-    readonly uint Bone_Name_CRC32;         //" type="uint">CRC32 of bone name as listed in the BoneNameListChunk.  In Python this can be calculated using zlib.crc32(name)</add>
-    readonly string Properties;            //" type="String32" />
-    BonePhysics Physics;            //" type="BonePhysics" />
-}
-
-public struct BonePhysics           // 26 total words = 104 total bytes
-{
-    readonly uint Geometry;
-    readonly uint Flags;
-    Vector3 Min;
-    Vector3 Max;
-    Vector3 Spring_Angle;
-    Vector3 Spring_Tension;
-    Vector3 Damping;
-    Matrix3x3 Frame_Matrix;
-}
-
 public sealed record VertUV
 {
     public Vector3 Vertex { get; set; }
-    public IRGBA Color { get; set; }
+    public required IRGBA Color { get; set; }
     public UV UV { get; set; }
     public byte[]? Skipped { get; init; }
 }
@@ -250,14 +221,6 @@ public struct MeshMorphTargetVertex
     }
 }
 
-public struct MorphTargets
-{
-    readonly uint MeshID;
-    readonly string Name;
-    readonly List<MeshMorphTargetVertex> IntMorph;
-    readonly List<MeshMorphTargetVertex> ExtMorph;
-}
-
 public struct TFace
 {
     public ushort I0;
@@ -270,7 +233,7 @@ public class MeshCollisionInfo
     // AABB AABB;       // Bounding box structures?
     // OBB OBB;         // Has an m33, h and c value.
     public Vector3 Position;
-    public List<short> Indices;
+    public List<short>? Indices;
     public int BoneID;
 }
 
@@ -305,14 +268,6 @@ public struct PhysicalProxy
     public uint Material;     // Size of the weird data at the end of the hitbox structure.
     public Vector3[] Vertices;    // Array of vertices (x,y,z) length NumVertices
     public ushort[] Indices;      // Array of indices
-}
-
-public struct PhysicalProxyStub
-{
-    readonly uint ChunkID;
-    readonly List<Vector3> Points;
-    readonly List<short> Indices;
-    readonly List<string> Materials;
 }
 
 #endregion

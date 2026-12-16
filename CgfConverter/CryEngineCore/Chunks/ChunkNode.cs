@@ -16,12 +16,6 @@ public abstract class ChunkNode : Chunk
     public int NumChildren { get; internal set; }
     public int MaterialID { get; internal set; }    // Chunk Id of the material for this node
     public Matrix4x4 Transform { get; internal set; }
-    [Obsolete("Use Transform")]
-    public Vector3 Pos { get; internal set; }
-    [Obsolete("Use Transform")]
-    public Quaternion Rot { get; internal set; }
-    [Obsolete("Use Transform")]
-    public Vector3 Scale { get; internal set; }
     public int PosCtrlID { get; internal set; }
     public int RotCtrlID { get; internal set; }
     public int SclCtrlID { get; internal set; }

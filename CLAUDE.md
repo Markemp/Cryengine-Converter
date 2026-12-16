@@ -33,7 +33,7 @@ Integration tests are organized by game (StarCitizenTests, MWOIntegrationTests, 
 ```bash
 dotnet publish
 ```
-Creates a self-contained executable at `cgf-converter\bin\Release\net9.0\win-x64\publish\cgf-converter.exe`. The published binary is a single-file executable with all dependencies embedded.
+Creates a self-contained executable at `cgf-converter\bin\Release\net10.0\win-x64\publish\cgf-converter.exe`. The published binary is a single-file executable with all dependencies embedded.
 
 ### Run Converter
 ```bash
@@ -71,7 +71,7 @@ dotnet publish cgf-converter\cgf-converter.csproj -c Release
 **Critical invariants:**
 - The `AppId` GUID in `cgf-converter.iss` (`267AC84D-FD30-4860-A971-393139539822`) **must stay stable across versions**. Changing it will create duplicate Add/Remove Programs entries and break upgrades.
 - The version in `cgf-converter.iss` (`MyAppVersion`) is currently hardcoded — **keep it in sync with `Directory.Build.props`** when bumping versions, or template it via `iscc /D` later.
-- The publish-output path in the script (`PublishDir`) targets `cgf-converter\bin\Release\net9.0\win-x64\publish` — if the TargetFramework changes, update this path too.
+- The publish-output path in the script (`PublishDir`) targets `cgf-converter\bin\Release\net10.0\win-x64\publish` — the TargetFramework is set once in `Directory.Build.props`; if it changes, update this path and the paths in `.github/workflows/build.yml` and `release.yml` too.
 
 **Testing the installer:**
 The safe way is **Windows Sandbox** (Settings → Apps → Optional Features → enable "Windows Sandbox", reboot once). Drag the `.exe` into a sandbox session, install, open a new PowerShell, run `cgf-converter -usage`, then uninstall and verify PATH is clean. Sandbox state is disposable, so installer bugs can't pollute the dev machine. Avoid testing PATH edits on the actual dev machine — uninstall regressions there are tedious to clean up.

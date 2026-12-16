@@ -57,7 +57,7 @@ public partial class ColladaModelRenderer
             a.ChunkType == ChunkType.CompiledBones_Ivo ||
             a.ChunkType == ChunkType.CompiledBones_Ivo2))
         {
-            ColladaNode boneNode = CreateJointNode(_cryData.SkinningInfo.RootBone);
+            ColladaNode boneNode = CreateJointNode(_cryData.SkinningInfo!.RootBone!);
             nodes.Add(boneNode);
         }
 
@@ -76,7 +76,7 @@ public partial class ColladaModelRenderer
                 };
 
                 var skeleton = colladaNode.Instance_Controller[0].Skeleton[0] = new ColladaSkeleton();
-                skeleton.Value = $"#{_cryData.SkinningInfo.CompiledBones[0].BoneName}".Replace(' ', '_');
+                skeleton.Value = $"#{_cryData.SkinningInfo!.CompiledBones![0].BoneName}".Replace(' ', '_');
                 colladaNode.Instance_Controller[0].Bind_Material = new ColladaBindMaterial[1];
                 ColladaBindMaterial bindMaterial = colladaNode.Instance_Controller[0].Bind_Material[0] = new ColladaBindMaterial();
 
@@ -129,8 +129,8 @@ public partial class ColladaModelRenderer
             colladaNode = CreateSimpleNode(nodeChunk, isControllerNode);
         else
         {
-            ColladaGeometry geometryLibraryObject = DaeObject.Library_Geometries.Geometry.Where(a => a.Name == nodeChunk.Name).FirstOrDefault();
-            ChunkMesh geometryMesh = nodeChunk.MeshData;
+            ColladaGeometry? geometryLibraryObject = DaeObject.Library_Geometries.Geometry.Where(a => a.Name == nodeChunk.Name).FirstOrDefault();
+            ChunkMesh geometryMesh = nodeChunk.MeshData!;
             colladaNode = CreateGeometryNode(nodeChunk, geometryMesh, isControllerNode);
         }
 
@@ -181,7 +181,7 @@ public partial class ColladaModelRenderer
     private ColladaNode CreateGeometryNode(ChunkNode nodeChunk, ChunkMesh tmpMeshChunk, bool isControllerNode)
     {
         ColladaNode colladaNode = new();
-        var meshSubsets = nodeChunk.MeshData.GeometryInfo.GeometrySubsets;
+        var meshSubsets = nodeChunk.MeshData!.GeometryInfo!.GeometrySubsets!;
         var nodeType = ColladaNodeType.NODE;
         colladaNode.Type = nodeType;
         colladaNode.Name = nodeChunk.Name;

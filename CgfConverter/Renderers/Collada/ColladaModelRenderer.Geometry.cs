@@ -126,7 +126,7 @@ public partial class ColladaModelRenderer
             StringBuilder colorString = new();
             StringBuilder uv2String = new();
 
-            var numberOfElements = nodeChunk.MeshData.GeometryInfo.GeometrySubsets.Sum(x => x.NumVertices);
+            var numberOfElements = nodeChunk.MeshData!.GeometryInfo!.GeometrySubsets!.Sum(x => x.NumVertices);
 
             if (verts is not null)  // Will be null if it's using VertsUVs.
             {
@@ -158,9 +158,9 @@ public partial class ColladaModelRenderer
                 var hasColors = colors is not null;
                 for (uint j = 0; j < numVerts; j++)
                 {
-                    var normal = hasNormals ? normals.Data[j] : DefaultNormal;
-                    var uv = hasUVs ? uvs.Data[j] : DefaultUV;
-                    var color = hasColors ? colors.Data[j] : DefaultColor;
+                    var normal = hasNormals ? normals!.Data[j] : DefaultNormal;
+                    var uv = hasUVs ? uvs!.Data[j] : DefaultUV;
+                    var color = hasColors ? colors!.Data[j] : DefaultColor;
                     var uv2 = hasUV2 ? uvs2!.Data[j] : DefaultUV;
                     vertString.AppendFormat(culture, "{0:F6} {1:F6} {2:F6} ", verts.Data[j].X, verts.Data[j].Y, verts.Data[j].Z);
                     normString.AppendFormat(culture, "{0:F6} {1:F6} {2:F6} ", Safe(normal.X), Safe(normal.Y), Safe(normal.Z));
@@ -221,7 +221,7 @@ public partial class ColladaModelRenderer
                 {
                     for (int i = subset.FirstVertex; i < subset.NumVertices + subset.FirstVertex; i++)
                     {
-                        Vector3 vert = vertsUvs.Data[i].Vertex;
+                        Vector3 vert = vertsUvs!.Data[i].Vertex;
 
                         if (!_cryData.InputFile.EndsWith("skin") && !_cryData.InputFile.EndsWith("chr"))
                         {
@@ -235,7 +235,7 @@ public partial class ColladaModelRenderer
                         colorString.AppendFormat(culture, "{0:F6} {1:F6} {2:F6} {3:F6} ", vertsUvs.Data[i].Color.R, vertsUvs.Data[i].Color.G, vertsUvs.Data[i].Color.B, vertsUvs.Data[i].Color.A);
                         uvString.AppendFormat("{0:F6} {1:F6} ", Safe(vertsUvs.Data[i].UV.U), Safe(1 - vertsUvs.Data[i].UV.V));
 
-                        var normal = hasNormals ? normals.Data[i] : DefaultNormal;
+                        var normal = hasNormals ? normals!.Data[i] : DefaultNormal;
                         normString.AppendFormat("{0:F6} {1:F6} {2:F6} ", Safe(normal.X), Safe(normal.Y), Safe(normal.Z));
                     }
                 }
@@ -247,7 +247,7 @@ public partial class ColladaModelRenderer
             CleanNumbers(colorString);
 
             #region Create the triangles node.
-            var numberOfMeshSubsets = subsets.Count;
+            var numberOfMeshSubsets = subsets!.Count;
             var triangles = new ColladaTriangles[numberOfMeshSubsets];
             geometry.Mesh.Triangles = triangles;
 
@@ -318,14 +318,14 @@ public partial class ColladaModelRenderer
                     string.Join(" ", Enumerable.Repeat("{2}", inputCount)) + " ";
 
                 var offsetStart = 0;
-                for (int q = 0; q < meshChunk.GeometryInfo.GeometrySubsets.IndexOf(subsets[j]); q++)
+                for (int q = 0; q < meshChunk.GeometryInfo.GeometrySubsets!.IndexOf(subsets[j]); q++)
                 {
                     offsetStart += meshChunk.GeometryInfo.GeometrySubsets[q].NumVertices;
                 }
 
                 for (var k = subsets[j].FirstIndex; k < (subsets[j].FirstIndex + subsets[j].NumIndices); k += 3)
                 {
-                    var firstGlobalIndex = indices.Data[subsets[j].FirstIndex];
+                    var firstGlobalIndex = indices!.Data[subsets[j].FirstIndex];
                     uint localIndex0 = (uint)((indices.Data[k] - firstGlobalIndex) + offsetStart);
                     uint localIndex1 = (uint)((indices.Data[k + 1] - firstGlobalIndex) + offsetStart);
                     uint localIndex2 = (uint)((indices.Data[k + 2] - firstGlobalIndex) + offsetStart);

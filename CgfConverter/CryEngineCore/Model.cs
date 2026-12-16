@@ -43,7 +43,7 @@ public class Model
 
     public List<ChunkHeader> chunkHeaders = new();
 
-    private Dictionary<int, ChunkNode> nodeMap { get; set; }
+    private Dictionary<int, ChunkNode>? nodeMap { get; set; }
     /// <summary> All NodeChunks for this model in a dictionary by chunk Id. </summary>
     public Dictionary<int, ChunkNode> NodeMap
     {
@@ -58,9 +58,9 @@ public class Model
                 foreach (ChunkNode node in ChunkMap.Values.Where(c => c.ChunkType == ChunkType.Node).OrderBy(ob=>ob.ID))
                 {
                     // Preserve existing parents
-                    if (nodeMap.TryGetValue(node.ID, out ChunkNode knownNode))
+                    if (nodeMap.TryGetValue(node.ID, out ChunkNode? knownNode))
                     {
-                        ChunkNode parentNode = knownNode.ParentNode;
+                        ChunkNode? parentNode = knownNode.ParentNode;
 
                         if (parentNode is not null)
                             parentNode = nodeMap[parentNode.ID];

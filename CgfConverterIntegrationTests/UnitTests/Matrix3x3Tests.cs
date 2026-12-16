@@ -7,6 +7,8 @@ using System.Numerics;
 namespace CgfConverterTests.UnitTests;
 
 
+[TestClass]
+[TestCategory("unit")]
 public class Matrix3x3Tests
 {
     [TestMethod]
@@ -42,7 +44,7 @@ public class Matrix3x3Tests
 
         var actualRotationMatrix = Matrix3x3.CreateFromQuaternion(q);
 
-        AssertExtensions.AreEqual(expectedMatrix, actualRotationMatrix, TestUtils.delta);
+        NumericAssert.AreEqual(expectedMatrix, actualRotationMatrix, TestUtils.delta);
     }
 
     [TestMethod]
@@ -57,6 +59,6 @@ public class Matrix3x3Tests
 
         var actualRotationMatrix = Matrix3x3.CreateFromQuaternion(q);
 
-        AssertExtensions.AreEqual(expectedMatrix, actualRotationMatrix, TestUtils.delta);
+        NumericAssert.AreEqual(expectedMatrix, actualRotationMatrix, TestUtils.delta);
     }
 }

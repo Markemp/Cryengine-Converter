@@ -45,7 +45,7 @@ public class Matrix3x4Tests
 
         var actualRotationMatrix = Matrix3x4.CreateFromQuaternion(q);
 
-        AssertExtensions.AreEqual(expectedMatrix, actualRotationMatrix.Rotation, 0.000001);
+        NumericAssert.AreEqual(expectedMatrix, actualRotationMatrix.Rotation, 0.000001);
         Assert.AreEqual(0, actualRotationMatrix.M14);
         Assert.AreEqual(0, actualRotationMatrix.M24);
         Assert.AreEqual(0, actualRotationMatrix.M34);
@@ -61,7 +61,7 @@ public class Matrix3x4Tests
 
         var actual3x4Matrix = Matrix3x4.CreateFromParts(q, expectedTranslation);
 
-        AssertExtensions.AreEqual(expectedMatrix, actual3x4Matrix.Rotation, 0.000001);
+        NumericAssert.AreEqual(expectedMatrix, actual3x4Matrix.Rotation, 0.000001);
         Assert.AreEqual(0.1f, actual3x4Matrix.M14);
         Assert.AreEqual(0.2f, actual3x4Matrix.M24);
         Assert.AreEqual(0.3f, actual3x4Matrix.M34);

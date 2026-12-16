@@ -27,7 +27,7 @@ public class WavefrontModelRenderer : IRenderer
     public int TempIndicesPosition { get; internal set; }
     public int TempVertexPosition { get; internal set; }
     public int CurrentIndicesPosition { get; internal set; }
-    public string GroupOverride { get; internal set; }
+    public string? GroupOverride { get; internal set; }
     public int FaceIndex { get; internal set; }
 
     /// <summary>
@@ -51,7 +51,7 @@ public class WavefrontModelRenderer : IRenderer
     /// </summary>
     public void WriteTo(TextWriter writer)
     {
-        writer.WriteLine("# cgf-converter .obj export version {0}", Assembly.GetExecutingAssembly().GetName().Version.ToString());
+        writer.WriteLine("# cgf-converter .obj export version {0}", Assembly.GetExecutingAssembly().GetName().Version!.ToString());
         writer.WriteLine("#");
 
         if (OutputFile_Material.Exists)
@@ -133,7 +133,7 @@ public class WavefrontModelRenderer : IRenderer
             return;
         }
         //var meshChunk = chunkNode.MeshData;
-        var subsets = meshChunk.GeometryInfo.GeometrySubsets;
+        var subsets = meshChunk.GeometryInfo!.GeometrySubsets;
         var verts = meshChunk.GeometryInfo.Vertices;
         var vertsUvs = meshChunk.GeometryInfo.VertUVs;
         var uvs = meshChunk.GeometryInfo.UVs;
@@ -143,7 +143,7 @@ public class WavefrontModelRenderer : IRenderer
 
         // Going to assume that there is only one VerticesData datastream for now.  Need to watch for    
         // Some 801 types have vertices and not VertsUVs.
-        ChunkMtlName mtlName = chunkNode._model.ChunkMap.GetValue(chunkNode.MaterialID, null) as ChunkMtlName;
+        ChunkMtlName? mtlName = chunkNode._model.ChunkMap.GetValueOrDefault(chunkNode.MaterialID) as ChunkMtlName;
 
         int numChildren = chunkNode.NumChildren;
 
@@ -166,7 +166,7 @@ public class WavefrontModelRenderer : IRenderer
 
                 for (int j = subset.FirstVertex; j < subset.NumVertices + subset.FirstVertex; j++)
                 {
-                    Vector3 vertex = (vertsUvs.Data[j].Vertex * multiplerVector) + boundaryBoxCenter;
+                    Vector3 vertex = (vertsUvs!.Data[j].Vertex * multiplerVector) + boundaryBoxCenter;
 
                     // Use matrix operations for the maximum performance
                     vertex = Vector3.Transform(vertex, transformSoFar);
@@ -178,7 +178,7 @@ public class WavefrontModelRenderer : IRenderer
 
                 for (int j = subset.FirstVertex; j < subset.NumVertices + subset.FirstVertex; j++)
                 {
-                    f.WriteLine("vt {0:F7} {1:F7} 0", Safe(vertsUvs.Data[j].UV.U), Safe(1 - vertsUvs.Data[j].UV.V));
+                    f.WriteLine("vt {0:F7} {1:F7} 0", Safe(vertsUvs!.Data[j].UV.U), Safe(1 - vertsUvs.Data[j].UV.V));
                 }
             }
             else
@@ -200,7 +200,7 @@ public class WavefrontModelRenderer : IRenderer
 
                 for (var j = subset.FirstVertex; j < subset.NumVertices + subset.FirstVertex; j++)
                 {
-                    f.WriteLine("vt {0:F7} {1:F7} 0", Safe(uvs.Data[j].U), Safe(1 - uvs.Data[j].V));
+                    f.WriteLine("vt {0:F7} {1:F7} 0", Safe(uvs!.Data[j].U), Safe(1 - uvs.Data[j].V));
                 }
             }
 
@@ -211,7 +211,7 @@ public class WavefrontModelRenderer : IRenderer
                 for (var j = subset.FirstVertex; j < subset.NumVertices + subset.FirstVertex; j++)
                 {
                     f.WriteLine("vn {0:F7} {1:F7} {2:F7}",
-                        normals.Data[j].X,
+                        normals!.Data[j].X,
                         normals.Data[j].Y,
                         normals.Data[j].Z);
                 }
@@ -224,7 +224,7 @@ public class WavefrontModelRenderer : IRenderer
             for (int j = subset.FirstIndex; j < subset.NumIndices + subset.FirstIndex; j++)
             {
                 f.WriteLine("f {0}/{0}/{0} {1}/{1}/{1} {2}/{2}/{2}",    // Vertices, UVs, Normals
-                    indices.Data[j] + 1 + CurrentVertexPosition,
+                    indices!.Data[j] + 1 + CurrentVertexPosition,
                     indices.Data[j + 1] + 1 + CurrentVertexPosition,
                     indices.Data[j + 2] + 1 + CurrentVertexPosition);
 

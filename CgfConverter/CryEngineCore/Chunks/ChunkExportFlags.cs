@@ -6,8 +6,8 @@ namespace CgfConverter.CryEngineCore
     {
         public uint ChunkOffset;  // for some reason the offset of Export Flag chunk is stored here.
         public uint Flags;    // ExportFlags type technically, but it's just 1 value
-        public uint[] RCVersion;  // 4 uints
-        public String RCVersionString;  // Technically String16
+        public uint[] RCVersion = null!;  // 4 uints
+        public String RCVersionString = null!;  // Technically String16
 
         public override string ToString()
         {

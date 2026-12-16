@@ -16,7 +16,7 @@ public class MaterialTexture : IDisposable
 
     public int? NumChannels { get; }
 
-    public IMaterialTextureKey? Key { get; }
+    public IMaterialTextureKey Key { get; }
 
     public int? Width { get; }
 

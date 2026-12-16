@@ -37,8 +37,8 @@ public partial class CryEngine
     public List<Model> Animations { get; internal set; } = [];  // Animation files for this object (DBA format)
     public List<CafAnimation> CafAnimations { get; internal set; } = [];  // CAF animation files
     public List<ChunkNode> Nodes { get; internal set; } = []; // node hierarchy.
-    public ChunkNode RootNode { get; internal set; } // can get node hierarchy from here
-    public ChunkCompiledBones Bones { get; internal set; }  // move to skinning info
+    public ChunkNode? RootNode { get; internal set; } // can get node hierarchy from here
+    public ChunkCompiledBones? Bones { get; internal set; }  // move to skinning info
     public SkinningInfo? SkinningInfo { get; set; }
     public string InputFile { get; internal set; }
     public IPackFileSystem PackFileSystem { get; internal set; }
@@ -157,7 +157,7 @@ public partial class CryEngine
                 var materialFileName = Materials.Keys.FirstOrDefault() ?? "default";
 
                 // Check if stringTable has correct number of entries
-                if (stringTable.Count < comboChunk.NumberOfNodes)
+                if (stringTable.Count < comboChunk!.NumberOfNodes)
                 {
                     Log.W($"NodeMeshCombo has {comboChunk.NumberOfNodes} nodes but only {stringTable.Count} names in string table");
                 }
@@ -322,7 +322,7 @@ public partial class CryEngine
                             continue;
                         }
                             
-                        mesh = Models[1].ChunkMap[model1Node.ObjectNodeID] as ChunkMesh;
+                        mesh = (Models[1].ChunkMap[model1Node.ObjectNodeID] as ChunkMesh)!;
                     }
 
                     node.MeshData = mesh;
@@ -360,7 +360,7 @@ public partial class CryEngine
     private ChunkMesh CreateMeshData()
     {
         var skinMesh = Models[1].ChunkMap.Values.FirstOrDefault(x => x.ChunkType == ChunkType.IvoSkin || x.ChunkType == ChunkType.IvoSkin2) as ChunkIvoSkinMesh;
-        var geometryMeshDetails = skinMesh.MeshDetails;
+        var geometryMeshDetails = skinMesh!.MeshDetails;
         var subsets = skinMesh.MeshSubsets;
 
         ChunkMesh chunkMesh = new ChunkMesh_802

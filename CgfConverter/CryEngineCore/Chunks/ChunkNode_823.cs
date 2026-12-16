@@ -44,9 +44,9 @@ internal sealed class ChunkNode_823 : ChunkNode
 
         Transform = transform;
 
-        Pos = b.ReadVector3();
-        Rot = b.ReadQuaternion();
-        Scale = b.ReadVector3();
+        b.ReadVector3();       // pos, rot and scale repeat Transform
+        b.ReadQuaternion();
+        b.ReadVector3();
 
         // read the controller pos/rot/scale
         PosCtrlID = b.ReadInt32();

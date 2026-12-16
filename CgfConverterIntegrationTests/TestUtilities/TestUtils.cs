@@ -46,7 +46,7 @@ public class TestUtils
         while (reader.Read()) ;
     }
 
-    internal void ValidationEventHandler(object sender, ValidationEventArgs e)
+    internal void ValidationEventHandler(object? sender, ValidationEventArgs e)
     {
         switch (e.Severity)
         {

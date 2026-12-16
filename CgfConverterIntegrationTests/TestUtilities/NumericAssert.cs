@@ -4,7 +4,7 @@ using System.Numerics;
 
 namespace CgfConverterIntegrationTests.Extensions;
 
-public static class AssertExtensions
+public static class NumericAssert
 {
     public static void AreEqual(Matrix4x4 expected, Matrix4x4 actual, double delta)
     {

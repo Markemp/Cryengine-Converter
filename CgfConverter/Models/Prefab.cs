@@ -46,6 +46,7 @@ namespace CgfConverter.Models
             }
         }
 
+#nullable enable
         public static PrefabsLibrary? FromStream(Stream stream, bool closeAfter = false)
         {
             try
@@ -65,6 +66,7 @@ namespace CgfConverter.Models
 
             return null;
         }
+#nullable disable
 
     }
 

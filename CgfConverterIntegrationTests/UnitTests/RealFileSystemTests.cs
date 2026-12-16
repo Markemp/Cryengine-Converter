@@ -93,7 +93,7 @@ public class RealFileSystemTests
     [TestMethod]
     public void GetStream_NonexistentFile_ThrowsFileNotFoundException()
     {
-        Assert.ThrowsException<FileNotFoundException>(
+        Assert.ThrowsExactly<FileNotFoundException>(
             () => _fs.GetStream(Path.Combine("Objects", "Ships", "nonexistent.mtl")));
     }
 
@@ -107,7 +107,7 @@ public class RealFileSystemTests
     [TestMethod]
     public void ReadAllBytes_NonexistentFile_ThrowsFileNotFoundException()
     {
-        Assert.ThrowsException<FileNotFoundException>(
+        Assert.ThrowsExactly<FileNotFoundException>(
             () => _fs.ReadAllBytes(Path.Combine("Objects", "NoFile.mtl")));
     }
 

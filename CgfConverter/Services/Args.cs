@@ -15,7 +15,7 @@ public sealed class Args
     /// <summary>Files to process</summary>
     public List<string> InputFiles { get; internal set; } = [];
     /// <summary>Location of the Game files</summary>
-    public string DataDir { get; internal set; }
+    public string? DataDir { get; internal set; }
     /// <summary>Directory to render to</summary>
     public string? OutputDir { get; internal set; }
     /// <summary>Material file override</summary>

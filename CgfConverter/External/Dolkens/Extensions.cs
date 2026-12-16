@@ -597,7 +597,7 @@ namespace Dolkens.Framework.Extensions
                 if (parseMethod != null)
                     return parseMethod.Invoke(null, new Object[] { input });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 if (!isNullable && (@default == null))
                     throw;

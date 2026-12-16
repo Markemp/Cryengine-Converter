@@ -265,7 +265,7 @@ public partial class UsdRenderer
                 // USD PreviewSurface doesn't support this - only has a single opacity input
                 // If material has AlphaTest set, the diffuse alpha is used for cutout transparency
                 // For now, only use Opacity map if there's no diffuse texture (fallback)
-                var hasDiffuse = submat.Textures.Any(t => t.Map == Texture.MapTypeEnum.Diffuse);
+                var hasDiffuse = submat.Textures!.Any(t => t.Map == Texture.MapTypeEnum.Diffuse);
                 if (!hasDiffuse)
                 {
                     // No diffuse texture, use opacity map as transparency mask
@@ -345,7 +345,7 @@ public partial class UsdRenderer
         return usdImageTexture;
     }
 
-    private static string GetMaterialName(string matKey, string submatName)
+    private static string GetMaterialName(string matKey, string? submatName)
     {
         // material name is <mtlChunkName>_mtl_<submatName>
         var matfileName = Path.GetFileNameWithoutExtension(submatName);

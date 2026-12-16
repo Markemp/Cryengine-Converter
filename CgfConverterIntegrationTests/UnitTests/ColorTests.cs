@@ -15,7 +15,7 @@ public class ColorTests
         var input = "0.5,0.5,0.5";
         var result = Color.Deserialize(input);
 
-        Assert.AreEqual(expected.Red, result.Red);
+        Assert.AreEqual(expected.Red, result!.Red);
         Assert.AreEqual(expected.Green, result.Green);
         Assert.AreEqual(expected.Blue, result.Blue);
     }

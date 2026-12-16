@@ -134,7 +134,7 @@ public class Texture
 
     /// <summary>Location of the texture</summary>
     [XmlAttribute(AttributeName = "File")]
-    public string File { get; set; }
+    public string? File { get; set; }
 
     /// <summary>The type of the texture</summary>
     [XmlAttribute(AttributeName = "TexType")]
@@ -143,5 +143,5 @@ public class Texture
 
     /// <summary>The modifier to apply to the texture</summary>
     [XmlElement(ElementName = "TexMod")]
-    public TextureModifier Modifier;
+    public TextureModifier? Modifier;
 }

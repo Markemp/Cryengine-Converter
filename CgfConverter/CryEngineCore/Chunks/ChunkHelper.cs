@@ -8,7 +8,7 @@ namespace CgfConverter.CryEngineCore
     /// </summary>
     public abstract class ChunkHelper : Chunk
     {
-        public string Name;
+        public string Name = null!;
         public HelperType HelperType;
         public Vector3 Pos;
         public Matrix4x4 Transform;

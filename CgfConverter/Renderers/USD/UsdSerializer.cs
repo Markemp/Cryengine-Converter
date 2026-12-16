@@ -51,7 +51,7 @@ public class UsdSerializer
                 sb.AppendLine($"def {elementAttr.ElementName} \"{prim.Name}\" (");
                 foreach (var property in prim.Properties)
                 {
-                    foreach (var key in property.Properties.Keys)
+                    foreach (var key in property.Properties!.Keys)
                     {
                         sb.AppendIndent(indentLevel + 1);
                         if (property.IsPrepend)

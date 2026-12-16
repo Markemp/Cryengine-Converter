@@ -76,7 +76,7 @@ public partial class BaseGltfRenderer
 
         // Build mapping from ObjectNodeIndex (ChunkNode index) to bone index
         var nodeIndexToBoneIndex = new Dictionary<int, int>();
-        for (int boneIndex = 0; boneIndex < skinningInfo.CompiledBones.Count; boneIndex++)
+        for (int boneIndex = 0; boneIndex < skinningInfo.CompiledBones!.Count; boneIndex++)
         {
             var bone = skinningInfo.CompiledBones[boneIndex];
             if (bone.ObjectNodeIndex >= 0)
@@ -325,31 +325,31 @@ public partial class BaseGltfRenderer
                         ? subsets
                             .SelectMany(subset => Enumerable
                                 .Range(subset.FirstVertex, subset.NumVertices)
-                                .Select(i => skinningInfo.BoneMappings[i])
+                                .Select(i => skinningInfo.BoneMappings![i])
                                 .Select(x => new Vector4(
                                     x.Weight[0], x.Weight[1], x.Weight[2], x.Weight[3])))
                             .ToArray()
                         : subsets
                             .SelectMany(subset => Enumerable
                                 .Range(subset.FirstVertex, subset.NumVertices)
-                                .Select(i => skinningInfo.IntVertices[skinningInfo.Ext2IntMap[i]])
+                                .Select(i => skinningInfo.IntVertices[skinningInfo.Ext2IntMap![i]])
                                 .Select(x => new Vector4(
                                     x.BoneMapping.Weight[0], x.BoneMapping.Weight[1], x.BoneMapping.Weight[2], x.BoneMapping.Weight[3])))
                             .ToArray());
         }
         else
         {
-            var skinCount = skinningInfo.IntVertices is null ? skinningInfo.BoneMappings.Count : skinningInfo.Ext2IntMap.Count;
+            var skinCount = skinningInfo.IntVertices is null ? skinningInfo.BoneMappings!.Count : skinningInfo.Ext2IntMap!.Count;
 
             weights =
                 GetAccessorOrDefault(baseName, 0, skinCount)
                 ?? AddAccessor(baseName, -1, null,
                     skinningInfo.IntVertices is null
-                        ? skinningInfo.BoneMappings
+                        ? skinningInfo.BoneMappings!
                             .Select(x => new Vector4(
                                 x.Weight[0], x.Weight[1], x.Weight[2], x.Weight[3]))
                             .ToArray()
-                        : skinningInfo.Ext2IntMap
+                        : skinningInfo.Ext2IntMap!
                             .Select(x => skinningInfo.IntVertices[x])
                             .Select(x => new Vector4(
                                 x.BoneMapping.Weight[0], x.BoneMapping.Weight[1], x.BoneMapping.Weight[2], x.BoneMapping.Weight[3]))
@@ -372,14 +372,14 @@ public partial class BaseGltfRenderer
                         ? subsets
                             .SelectMany(subset => Enumerable
                                 .Range(subset.FirstVertex, subset.NumVertices)
-                                .Select(i => skinningInfo.IntVertices[skinningInfo.Ext2IntMap[i]])
+                                .Select(i => skinningInfo.IntVertices[skinningInfo.Ext2IntMap![i]])
                                 .Select(x => new TypedVec4<ushort>(
                                     x.BoneMapping.BoneIndex[0], x.BoneMapping.BoneIndex[1], x.BoneMapping.BoneIndex[2], x.BoneMapping.BoneIndex[3])))
                             .ToArray()
                         : subsets
                             .SelectMany(subset => Enumerable
                                 .Range(subset.FirstVertex, subset.NumVertices)
-                                .Select(i => skinningInfo.BoneMappings[i])
+                                .Select(i => skinningInfo.BoneMappings![i])
                                 .Select(x => new TypedVec4<ushort>(
                                     (ushort)x.BoneIndex[0], (ushort)x.BoneIndex[1], (ushort)x.BoneIndex[2],
                                     (ushort)x.BoneIndex[3])))
@@ -387,7 +387,7 @@ public partial class BaseGltfRenderer
         }
         else
         {
-            var skinCount = skinningInfo.IntVertices is null ? skinningInfo.BoneMappings.Count : skinningInfo.Ext2IntMap.Count;
+            var skinCount = skinningInfo.IntVertices is null ? skinningInfo.BoneMappings!.Count : skinningInfo.Ext2IntMap!.Count;
 
             joints =
                 GetAccessorOrDefault(baseName, 0, skinCount)
@@ -396,12 +396,12 @@ public partial class BaseGltfRenderer
                     -1,
                     null,
                     skinningInfo is { HasIntToExtMapping: true, IntVertices: { } }
-                        ? skinningInfo.Ext2IntMap
+                        ? skinningInfo.Ext2IntMap!
                             .Select(x => skinningInfo.IntVertices[x])
                             .Select(x => new TypedVec4<ushort>(
                                 x.BoneMapping.BoneIndex[0], x.BoneMapping.BoneIndex[1], x.BoneMapping.BoneIndex[2], x.BoneMapping.BoneIndex[3]))
                             .ToArray()
-                        : skinningInfo.BoneMappings
+                        : skinningInfo.BoneMappings!
                             .Select(x => new TypedVec4<ushort>(
                                 (ushort)x.BoneIndex[0], (ushort)x.BoneIndex[1], (ushort)x.BoneIndex[2],
                                 (ushort)x.BoneIndex[3]))
@@ -410,7 +410,7 @@ public partial class BaseGltfRenderer
 
         baseName = $"{rootNode.Name}/inverseBindMatrix";
         var inverseBindMatricesAccessor =
-            GetAccessorOrDefault(baseName, 0, skinningInfo.CompiledBones.Count)
+            GetAccessorOrDefault(baseName, 0, skinningInfo.CompiledBones!.Count)
             ?? AddAccessor(baseName, -1, null,
                 skinningInfo.CompiledBones.Select(x => SwapAxes(Matrix4x4.Transpose(x.BindPoseMatrix))).ToArray());
 
@@ -588,7 +588,7 @@ public partial class BaseGltfRenderer
 
         var baseName = $"{rootNode.Name}/bone/weight";
 
-        var nodeChunk = cryData.RootNode;
+        var nodeChunk = cryData.RootNode!;
         var boneMappingData = nodeChunk.MeshData?.GeometryInfo?.BoneMappings;
 
         if (usePerSubsetExtraction)
@@ -604,14 +604,14 @@ public partial class BaseGltfRenderer
                         ? subsets
                             .SelectMany(subset => Enumerable
                                 .Range(subset.FirstVertex, subset.NumVertices)
-                                .Select(i => skinningInfo.BoneMappings[i])
+                                .Select(i => skinningInfo.BoneMappings![i])
                                 .Select(x => new Vector4(
                                     x.Weight[0], x.Weight[1], x.Weight[2], x.Weight[3])))
                             .ToArray()
                         : subsets
                             .SelectMany(subset => Enumerable
                                 .Range(subset.FirstVertex, subset.NumVertices)
-                                .Select(i => skinningInfo.IntVertices[skinningInfo.Ext2IntMap[i]])
+                                .Select(i => skinningInfo.IntVertices[skinningInfo.Ext2IntMap![i]])
                                 .Select(x => new Vector4(
                                     x.BoneMapping.Weight[0], x.BoneMapping.Weight[1], x.BoneMapping.Weight[2], x.BoneMapping.Weight[3])))
                             .ToArray());
@@ -619,17 +619,17 @@ public partial class BaseGltfRenderer
         else
         {
             // Traditional format: use raw skinning data (like USD renderer)
-            var skinCount = skinningInfo.IntVertices is null ? skinningInfo.BoneMappings.Count : skinningInfo.Ext2IntMap.Count;
+            var skinCount = skinningInfo.IntVertices is null ? skinningInfo.BoneMappings!.Count : skinningInfo.Ext2IntMap!.Count;
 
             weights =
                 GetAccessorOrDefault(baseName, 0, skinCount)
                 ?? AddAccessor(baseName, -1, null,
                     skinningInfo.IntVertices is null
-                        ? skinningInfo.BoneMappings
+                        ? skinningInfo.BoneMappings!
                             .Select(x => new Vector4(
                                 x.Weight[0], x.Weight[1], x.Weight[2], x.Weight[3]))
                             .ToArray()
-                        : skinningInfo.Ext2IntMap
+                        : skinningInfo.Ext2IntMap!
                             .Select(x => skinningInfo.IntVertices[x])
                             .Select(x => new Vector4(
                                 x.BoneMapping.Weight[0], x.BoneMapping.Weight[1], x.BoneMapping.Weight[2], x.BoneMapping.Weight[3]))
@@ -641,7 +641,7 @@ public partial class BaseGltfRenderer
         var boneIndexToNodeIndex = new Dictionary<int, int>();
         bool skeletonAlreadyExists = controllerIdToNodeIndex.Count > 0;
 
-        for (int boneIndex = 0; boneIndex < skinningInfo.CompiledBones.Count; boneIndex++)
+        for (int boneIndex = 0; boneIndex < skinningInfo.CompiledBones!.Count; boneIndex++)
         {
             var bone = skinningInfo.CompiledBones[boneIndex];
 
@@ -794,14 +794,14 @@ public partial class BaseGltfRenderer
                         ? subsets
                             .SelectMany(subset => Enumerable
                                 .Range(subset.FirstVertex, subset.NumVertices)
-                                .Select(i => skinningInfo.IntVertices[skinningInfo.Ext2IntMap[i]])
+                                .Select(i => skinningInfo.IntVertices[skinningInfo.Ext2IntMap![i]])
                                 .Select(x => new TypedVec4<ushort>(
                                     x.BoneMapping.BoneIndex[0], x.BoneMapping.BoneIndex[1], x.BoneMapping.BoneIndex[2], x.BoneMapping.BoneIndex[3])))
                             .ToArray()
                         : subsets
                             .SelectMany(subset => Enumerable
                                 .Range(subset.FirstVertex, subset.NumVertices)
-                                .Select(i => skinningInfo.BoneMappings[i])
+                                .Select(i => skinningInfo.BoneMappings![i])
                                 .Select(x => new TypedVec4<ushort>(
                                     (ushort)x.BoneIndex[0], (ushort)x.BoneIndex[1], (ushort)x.BoneIndex[2],
                                     (ushort)x.BoneIndex[3])))
@@ -810,7 +810,7 @@ public partial class BaseGltfRenderer
         else
         {
             // Traditional format: use raw skinning data (like USD renderer)
-            var skinCount = skinningInfo.IntVertices is null ? skinningInfo.BoneMappings.Count : skinningInfo.Ext2IntMap.Count;
+            var skinCount = skinningInfo.IntVertices is null ? skinningInfo.BoneMappings!.Count : skinningInfo.Ext2IntMap!.Count;
 
             joints =
                 GetAccessorOrDefault(baseName, 0, skinCount)
@@ -819,12 +819,12 @@ public partial class BaseGltfRenderer
                     -1,
                     null,
                     skinningInfo is { HasIntToExtMapping: true, IntVertices: { } }
-                        ? skinningInfo.Ext2IntMap
+                        ? skinningInfo.Ext2IntMap!
                             .Select(x => skinningInfo.IntVertices[x])
                             .Select(x => new TypedVec4<ushort>(
                                 x.BoneMapping.BoneIndex[0], x.BoneMapping.BoneIndex[1], x.BoneMapping.BoneIndex[2], x.BoneMapping.BoneIndex[3]))
                             .ToArray()
-                        : skinningInfo.BoneMappings
+                        : skinningInfo.BoneMappings!
                             .Select(x => new TypedVec4<ushort>(
                                 (ushort)x.BoneIndex[0], (ushort)x.BoneIndex[1], (ushort)x.BoneIndex[2],
                                 (ushort)x.BoneIndex[3]))
@@ -860,7 +860,7 @@ public partial class BaseGltfRenderer
         if (nodeChunk.MeshData is not ChunkMesh meshChunk)
             return Log.D<bool>("Mesh[{0}]: MeshData is not a ChunkMesh.", gltfNode.Name);
 
-        var subsets = meshChunk.GeometryInfo.GeometrySubsets;
+        var subsets = meshChunk.GeometryInfo!.GeometrySubsets;
         Datastream<uint>? indices = meshChunk.GeometryInfo.Indices;
         Datastream<UV>? uvs = meshChunk.GeometryInfo.UVs;
         Datastream<UV>? uvs2 = meshChunk.GeometryInfo.UVs2;
@@ -945,14 +945,14 @@ public partial class BaseGltfRenderer
                     .EndsWith("cga") || cryData.InputFile.EndsWith("cgf")
                     && meshChunk.ScalingVectors is not null;
 
-                var numberOfElements = nodeChunk.MeshData.GeometryInfo.GeometrySubsets.Sum(x => x.NumVertices);
+                var numberOfElements = nodeChunk.MeshData!.GeometryInfo!.GeometrySubsets!.Sum(x => x.NumVertices);
 
                 var vertslocal = meshChunk.GeometryInfo.VertUVs;
 
                 var subsetVerts = (subsets ?? [])
                     .SelectMany(subset => Enumerable
                         .Range(subset.FirstVertex, subset.NumVertices)
-                        .Select(i => vertsUvs.Data[i].Vertex)
+                        .Select(i => vertsUvs!.Data[i].Vertex)
                         .Select(x => scaleToBBox ? (x * multiplerVector) + boundaryBoxCenter : x)
                         .Select(SwapAxesForPosition))
                     .ToArray();
@@ -966,7 +966,7 @@ public partial class BaseGltfRenderer
                             (subsets ?? [])
                                 .SelectMany(subset => Enumerable
                                     .Range(subset.FirstVertex, subset.NumVertices)
-                                    .Select(i => vertsUvs.Data[i].Vertex)
+                                    .Select(i => vertsUvs!.Data[i].Vertex)
                                     .Select(x => useScalingBox ? (x * scalingVector) + scalingBoxCenter : (x * multiplerVector) + boundaryBoxCenter)
                                     .Select(SwapAxesForPosition))
                                 .ToArray());
@@ -983,7 +983,7 @@ public partial class BaseGltfRenderer
                             (meshChunk.GeometryInfo.GeometrySubsets ?? [])
                                 .SelectMany(subset => Enumerable
                                     .Range(subset.FirstVertex, subset.NumVertices)
-                                    .Select(i => vertsUvs.Data[i].UV))
+                                    .Select(i => vertsUvs!.Data[i].UV))
                                 .ToArray());
                 }
             }
@@ -1127,7 +1127,7 @@ public partial class BaseGltfRenderer
         newMesh = new GltfMesh
         {
             Name = $"{gltfNode.Name}/mesh",
-            Primitives = subsets
+            Primitives = subsets!
                 .Select(x => Tuple.Create(x, FindMaterial(x.MatID)))
                 .Where(x => !(x.Item2?.IsSkippedFromArgs ?? false))
                 .Where(x => x.Item1.NumVertices != 0)

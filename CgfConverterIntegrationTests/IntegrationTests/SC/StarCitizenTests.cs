@@ -579,7 +579,7 @@ public class StarCitizenTests
     public void ANVL_Hurricane_LandingGear_Front_Skin_Collada()
     {
         var cryData = LoadCryData(@"Objects\Spaceships\Ships\ANVL\LandingGear\Hurricane\anvl_hurricane_landing_gear_front_SKIN.skin");
-        var mesh = (ChunkMesh)cryData.RootNode.MeshData;
+        var mesh = (ChunkMesh)cryData.RootNode!.MeshData!;
         Assert.AreEqual(-0.443651f, mesh.MinBound.X, TestUtils.delta);
         Assert.AreEqual(-0.2984485f, mesh.MinBound.Y, TestUtils.delta);
         Assert.AreEqual(-2.20503f, mesh.MinBound.Z, TestUtils.delta);
