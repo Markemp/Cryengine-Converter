@@ -42,6 +42,8 @@ public class Program
         var numErrorsOccurred = argsHandler.ProcessArgs(args);
         if (numErrorsOccurred != 0)
             return numErrorsOccurred;
+        if (argsHandler.Args.VersionRequested)
+            return 0;
 
 #if DEBUG
         return new Program(argsHandler.Args).Run();
