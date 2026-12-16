@@ -441,8 +441,6 @@ public partial class UsdRenderer
         var rotationSamples = new SortedDictionary<float, List<Quaternion>>();
         var scaleSamples = new SortedDictionary<float, List<Vector3>>();
 
-        // Log first bone's values to diagnose if Ivo stores absolute or delta values
-        bool loggedFirstBone = false;
 
         foreach (var frame in allFrames)
         {

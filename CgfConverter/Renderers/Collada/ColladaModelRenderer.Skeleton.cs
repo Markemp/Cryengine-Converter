@@ -254,7 +254,7 @@ public partial class ColladaModelRenderer
             sID = boneName,
             Type = ColladaNodeType.JOINT
         };
-        if (bone.ControllerID != -1 && bone.ControllerID != uint.MaxValue)
+        if (bone.ControllerID != uint.MaxValue)
         {
             controllerIdToBoneName.Add(bone.ControllerID, boneName);  // Use sanitized name to match joint node ID
 

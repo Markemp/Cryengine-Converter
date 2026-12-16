@@ -10,12 +10,9 @@ public class SkinningInfo
     public bool HasSkinningInfo => CompiledBones is not null && CompiledBones.Count > 0;
     /// <summary> If there is an internal vertex to external vertex mapping, set to true. </summary>
     public bool HasIntToExtMapping => Ext2IntMap is not null;
-    /// <summary> BoneEntities are the list of the bones in the object.  Contains the info to find each of the necessary skinning components. </summary>
-    public List<BoneEntity>? BoneEntities { get; set; }
     public List<CompiledBone>? CompiledBones { get; set; }
     public List<DirectionalBlends>? LookDirectionBlends { get; set; }
     public List<PhysicalProxy>? PhysicalBoneMeshes { get; set; }           // Collision proxies
-    public List<MorphTargets>? MorphTargets { get; set; }
     public List<TFace>? IntFaces { get; set; }
     public List<IntSkinVertex>? IntVertices { get; set; }
     public List<ushort>? Ext2IntMap { get; set; }

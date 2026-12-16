@@ -138,13 +138,6 @@ public class CompiledPhysicalBone
     }
 }
 
-public struct InitialPosMatrix
-{
-    // A bone initial position matrix.
-    Matrix3x3 Rotation;              // type="Matrix33">
-    Vector3 Position;                // type="Vector3">
-}
-
 public struct BoneLink
 {
     public int BoneID;
@@ -181,28 +174,6 @@ public class DirectionalBlends
 };
 
 #region Skinning Structures
-
-public struct BoneEntity
-{
-    readonly int Bone_Id;                 //" type="int">Bone identifier.</add>
-    readonly int Parent_Id;               //" type="int">Parent identifier.</add>
-    readonly int Num_Children;            //" type="uint" />
-    readonly uint Bone_Name_CRC32;         //" type="uint">CRC32 of bone name as listed in the BoneNameListChunk.  In Python this can be calculated using zlib.crc32(name)</add>
-    readonly string Properties;            //" type="String32" />
-    BonePhysics Physics;            //" type="BonePhysics" />
-}
-
-public struct BonePhysics           // 26 total words = 104 total bytes
-{
-    readonly uint Geometry;
-    readonly uint Flags;
-    Vector3 Min;
-    Vector3 Max;
-    Vector3 Spring_Angle;
-    Vector3 Spring_Tension;
-    Vector3 Damping;
-    Matrix3x3 Frame_Matrix;
-}
 
 public sealed record VertUV
 {
@@ -248,14 +219,6 @@ public struct MeshMorphTargetVertex
         vertex.Vertex = b.ReadVector3();
         return vertex;
     }
-}
-
-public struct MorphTargets
-{
-    readonly uint MeshID;
-    readonly string Name;
-    readonly List<MeshMorphTargetVertex> IntMorph;
-    readonly List<MeshMorphTargetVertex> ExtMorph;
 }
 
 public struct TFace
@@ -305,14 +268,6 @@ public struct PhysicalProxy
     public uint Material;     // Size of the weird data at the end of the hitbox structure.
     public Vector3[] Vertices;    // Array of vertices (x,y,z) length NumVertices
     public ushort[] Indices;      // Array of indices
-}
-
-public struct PhysicalProxyStub
-{
-    readonly uint ChunkID;
-    readonly List<Vector3> Points;
-    readonly List<short> Indices;
-    readonly List<string> Materials;
 }
 
 #endregion

@@ -9,9 +9,6 @@ namespace CgfConverterTests.UnitTests;
 [TestCategory("unit")]
 public class UsdTests
 {
-    private Args args = new();
-    private CryEngine cryData;
-    private UsdRenderer renderer;
 
     [TestMethod]
     public void UsdSerialization_CreatesHeaderAndRootXform()
