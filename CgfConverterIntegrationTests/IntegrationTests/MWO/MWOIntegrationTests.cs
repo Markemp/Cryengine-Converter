@@ -313,19 +313,19 @@ public class MWOIntegrationTests
              0.092378475f, 0.9745979f, -0.20402257f, 0.0f,
              0.017251149f, 0.20330146f, 0.9789642f, 0.0f,
              0.000101296144f, 0.06407773f, 0.0f, 0.0f],
-            gltf.Nodes[0].Matrix, TestUtils.delta);
+            gltf.Nodes[0].Matrix!, TestUtils.delta);
         NumericAssert.AreEqual(
             [1.0f, 0.0f, 0.0f, 0.0f,
              0.0f, 1.0f, 0.0f, 0.0f,
              0.0f, 0.0f, 1.0f, 0.0f,
              0.0f, 0.0f, 0.0f, 0.0f],
-            gltf.Nodes[1].Matrix, TestUtils.delta);
+            gltf.Nodes[1].Matrix!, TestUtils.delta);
         NumericAssert.AreEqual(
             [1.0f, 0.0f, 0.0f, 0.0f,
              0.0f, 1.0f, 0.0f, 0.0f,
              0.0f, 0.0f, 1.0f, 0.0f,
              0.0f, 0.0f, 0.0f, 0.0f],
-            gltf.Nodes[2].Matrix, TestUtils.delta);
+            gltf.Nodes[2].Matrix!, TestUtils.delta);
     }
 
     [TestMethod]
@@ -409,7 +409,7 @@ public class MWOIntegrationTests
         Assert.AreEqual("Bip01", gltf.Nodes[0].Name);
         NumericAssert.AreEqual(
             [0.0f, 0.70710677f, 0.0f, 0.70710677f],
-            gltf.Nodes[0].Rotation, 1e-5f);
+            gltf.Nodes[0].Rotation!, 1e-5f);
 
         // Skin
         Assert.AreEqual(1, gltf.Skins.Count);
@@ -465,7 +465,7 @@ public class MWOIntegrationTests
         Assert.AreEqual("Bip01", gltf.Nodes[0].Name);
         NumericAssert.AreEqual(
             [0.4963841f, -0.5035906f, -0.491474152f, 0.5083822f],
-            gltf.Nodes[0].Rotation, TestUtils.delta);
+            gltf.Nodes[0].Rotation!, TestUtils.delta);
 
         // Skin
         Assert.AreEqual(1, gltf.Skins.Count);
@@ -483,7 +483,7 @@ public class MWOIntegrationTests
         // Verify skinning info at CryEngine level
         Assert.IsNotNull(cryData.SkinningInfo, "SkinningInfo should not be null");
         Assert.IsTrue(cryData.SkinningInfo.HasSkinningInfo, "Should have skinning info");
-        Assert.IsTrue(cryData.SkinningInfo.CompiledBones.Count > 0, "Should have bones");
+        Assert.IsTrue(cryData.SkinningInfo!.CompiledBones!.Count > 0, "Should have bones");
 
         // Key bones exist
         var bip01 = cryData.SkinningInfo.CompiledBones.FirstOrDefault(b => b.BoneName == "Bip01");

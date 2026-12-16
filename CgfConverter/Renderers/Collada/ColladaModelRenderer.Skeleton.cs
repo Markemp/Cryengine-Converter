@@ -52,13 +52,13 @@ public partial class ColladaModelRenderer
                 Name_Array = new ColladaNameArray()
                 {
                     ID = "Controller-joints-array",
-                    Count = _cryData.SkinningInfo.CompiledBones.Count,
+                    Count = _cryData.SkinningInfo!.CompiledBones!.Count,
                 }
             };
             StringBuilder boneNames = new();
             for (int i = 0; i < _cryData.SkinningInfo.CompiledBones.Count; i++)
             {
-                boneNames.Append(_cryData.SkinningInfo.CompiledBones[i].BoneName.Replace(' ', '_') + " ");
+                boneNames.Append(_cryData.SkinningInfo.CompiledBones[i].BoneName!.Replace(' ', '_') + " ");
             }
             jointsSource.Name_Array.Value_Pre_Parse = boneNames.ToString().TrimEnd();
             jointsSource.Technique_Common = new ColladaTechniqueCommonSource
@@ -104,7 +104,7 @@ public partial class ColladaModelRenderer
 
             #region Weights Source
             var skinningInfo = _cryData.SkinningInfo;
-            var nodeChunk = _cryData.RootNode;
+            var nodeChunk = _cryData.RootNode!;
 
             ColladaSource weightArraySource = new()
             {
@@ -118,15 +118,15 @@ public partial class ColladaModelRenderer
                 ID = "Controller-weights-array",
             };
 
-            var numberOfWeights = skinningInfo.IntVertices is null ? skinningInfo.BoneMappings.Count : skinningInfo.Ext2IntMap.Count;
+            var numberOfWeights = skinningInfo.IntVertices is null ? skinningInfo.BoneMappings!.Count : skinningInfo.Ext2IntMap!.Count;
             var boneInfluenceCount =
                 nodeChunk.MeshData?.GeometryInfo?.BoneMappings?.Data[0].BoneInfluenceCount == 8
                     ? 8
                     : 4;
 
             var boneMappingData = skinningInfo.IntVertices is null
-                ? nodeChunk.MeshData?.GeometryInfo?.BoneMappings.Data.ToList()
-                : skinningInfo.Ext2IntMap
+                ? nodeChunk.MeshData?.GeometryInfo?.BoneMappings!.Data.ToList()
+                : skinningInfo.Ext2IntMap!
                     .Select(x => skinningInfo.IntVertices[x])
                     .Select(x => x.BoneMapping)
                     .ToList();
@@ -245,7 +245,7 @@ public partial class ColladaModelRenderer
 
     private ColladaNode CreateJointNode(CompiledBone bone)
     {
-        var boneName = bone.BoneName.Replace(' ', '_');
+        var boneName = bone.BoneName!.Replace(' ', '_');
 
         ColladaNode tmpNode = new()
         {

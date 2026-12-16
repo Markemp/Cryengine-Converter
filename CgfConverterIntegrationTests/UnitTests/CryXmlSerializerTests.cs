@@ -17,8 +17,8 @@ public class CryXmlSerializerTests
 
         var material = MaterialUtilities.FromFile(filename, "material name");
 
-        Assert.IsNotNull(material.SubMaterials);
-        Assert.AreEqual(4, material.Textures.Length);
+        Assert.IsNotNull(material!.SubMaterials);
+        Assert.AreEqual(4, material.Textures!.Length);
         Assert.AreEqual("material name", material.SubMaterials[0].Name);
     }
 
@@ -29,7 +29,7 @@ public class CryXmlSerializerTests
 
         var material = MaterialUtilities.FromFile(filename, null);
 
-        Assert.IsNotNull(material.SubMaterials);
+        Assert.IsNotNull(material!.SubMaterials);
         Assert.IsNull(material.Textures);
 
         Assert.AreEqual(5, material.SubMaterials.Length);
@@ -41,7 +41,7 @@ public class CryXmlSerializerTests
         var filename = @"..\..\..\TestData\SC_mat.mtl";
 
         var material = MaterialUtilities.FromFile(filename, null);
-        Assert.IsNotNull(material.SubMaterials);
+        Assert.IsNotNull(material!.SubMaterials);
         Assert.AreEqual(2, material.SubMaterials.Length);
     }
 
@@ -51,7 +51,7 @@ public class CryXmlSerializerTests
         var filename = @"..\..\..\TestData\pbxml.mtl";
         var material = MaterialUtilities.FromFile(filename, null);
 
-        Assert.IsNotNull(material.SubMaterials);
+        Assert.IsNotNull(material!.SubMaterials);
         Assert.AreEqual(2, material.SubMaterials.Length);
         Assert.AreEqual("524544", material.MtlFlags);
     }
@@ -61,7 +61,7 @@ public class CryXmlSerializerTests
     {
         var filename = $@"{objectDir}\objects\characters\humans\male\head\m_head_capon\m_head_capon_m01.mtl";
         var material = MaterialUtilities.FromFile(filename, "m_head_capon_m01", objectDir);
-        Assert.AreEqual(5, material.SubMaterials.Count());
+        Assert.AreEqual(5, material!.SubMaterials!.Count());
     }
 
     [TestMethod]
@@ -69,7 +69,7 @@ public class CryXmlSerializerTests
     {
         var filename = @"..\..\..\TestData\clothing_main_m.mtl";
         var material = MaterialUtilities.FromFile(filename, "clothing_main_m", objectDir);
-        Assert.AreEqual(1, material.SubMaterials.Count());
+        Assert.AreEqual(1, material!.SubMaterials!.Count());
     }
 
     [TestMethod]

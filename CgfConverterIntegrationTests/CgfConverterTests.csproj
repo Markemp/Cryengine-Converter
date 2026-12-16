@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
     <Authors>Geoff Gerber</Authors>
     <Company>Heffay Presents</Company>
     <Description>Integration Tests</Description>

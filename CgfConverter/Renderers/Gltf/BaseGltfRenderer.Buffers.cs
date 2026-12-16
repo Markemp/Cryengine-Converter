@@ -531,7 +531,7 @@ public partial class BaseGltfRenderer
         }
 
         // Convert to PNG: used for GLB (always), embedded textures, and default glTF (no texture format flag)
-        ColorRgba32[] raw = materialTexture.Data;
+        ColorRgba32[] raw = materialTexture.Data!;
         if (sourceAlphaMode == SourceAlphaModes.Automatic)
         {
             sourceAlphaMode = GltfRendererUtilities.HasMeaningfulAlphaChannel(raw)

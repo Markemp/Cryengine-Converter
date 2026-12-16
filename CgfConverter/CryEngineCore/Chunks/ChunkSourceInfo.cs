@@ -2,9 +2,9 @@
 
 public abstract class ChunkSourceInfo : Chunk  // cccc0013:  Source Info chunk.
 {
-    public string SourceFile;
-    public string Date;
-    public string Author;
+    public string SourceFile = null!;
+    public string? Date;
+    public string? Author;
 
     public override string ToString()
     {

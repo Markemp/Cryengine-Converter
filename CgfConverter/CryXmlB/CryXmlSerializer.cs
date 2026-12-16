@@ -358,7 +358,7 @@ public static class CryXmlSerializer
                     [typeof(Material), typeof(MaterialRef)]
                 );
 
-                var subMaterials = (SubMaterials)serializer.Deserialize(subMatStream);
+                var subMaterials = (SubMaterials)serializer.Deserialize(subMatStream)!;
                 return subMaterials.Materials ?? new List<MaterialBase>();
             }
 
@@ -392,7 +392,7 @@ public static class CryXmlSerializer
         );
 
         using var reader = new XmlNodeReader(subMaterialsNode);
-        var subMaterials = (SubMaterials)serializer.Deserialize(reader);
+        var subMaterials = (SubMaterials)serializer.Deserialize(reader)!;
         return subMaterials.Materials;
     }
 }

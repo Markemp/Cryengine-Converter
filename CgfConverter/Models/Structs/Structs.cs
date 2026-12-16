@@ -104,8 +104,8 @@ public sealed record IvoGeometryMeshDetails
     public uint NumberOfIndices { get; set; }
     public uint NumberOfSubmeshes { get; set; }
     public int Unknown { get; set; }
-    public BoundingBox BoundingBox { get; set; }
-    public BoundingBox ScalingBoundingBox { get; set; }
+    public required BoundingBox BoundingBox { get; set; }
+    public required BoundingBox ScalingBoundingBox { get; set; }
     public VertexFormat VertexFormat { get; set; }
 }
 
@@ -115,13 +115,13 @@ public class CompiledPhysicalBone
     public uint ParentOffset;
     public uint NumChildren;
     public uint ControllerID;
-    public char[] prop;
+    public char[] prop = null!;
     public PhysicsGeometry PhysicsGeometry;
 
     // Calculated values
     public long offset;
     public uint parentID;                       // ControllerID of parent
-    public List<uint> childIDs;                 // Not part of read struct.  Contains the controllerIDs of the children to this bone.
+    public List<uint> childIDs = null!;                 // Not part of read struct.  Contains the controllerIDs of the children to this bone.
 
     public void ReadCompiledPhysicalBone(BinaryReader b)
     {
@@ -178,7 +178,7 @@ public class DirectionalBlends
 public sealed record VertUV
 {
     public Vector3 Vertex { get; set; }
-    public IRGBA Color { get; set; }
+    public required IRGBA Color { get; set; }
     public UV UV { get; set; }
     public byte[]? Skipped { get; init; }
 }
@@ -233,7 +233,7 @@ public class MeshCollisionInfo
     // AABB AABB;       // Bounding box structures?
     // OBB OBB;         // Has an m33, h and c value.
     public Vector3 Position;
-    public List<short> Indices;
+    public List<short>? Indices;
     public int BoneID;
 }
 

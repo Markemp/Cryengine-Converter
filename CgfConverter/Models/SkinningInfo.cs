@@ -24,16 +24,16 @@ public class SkinningInfo
     /// </summary>
     /// <param name="jointName">Bone name</param>
     /// <returns>Index of the bone.</returns>
-    public int GetBoneIndexByName(string jointName) => CompiledBones.FindIndex(joint => Equals(joint, jointName));
+    public int GetBoneIndexByName(string jointName) => CompiledBones!.FindIndex(joint => Equals(joint, jointName));
 
     /// <summary>
     /// Given a bone index, get the name of the bone.
     /// </summary>
     /// <param name="boneIndex">Index of the bone.</param>
     /// <returns>Name of the bone.</returns>
-    public string GetJointNameByID(int boneIndex)
+    public string? GetJointNameByID(int boneIndex)
     {
-        int numJoints = CompiledBones.Count;
+        int numJoints = CompiledBones!.Count;
         if (boneIndex >= 0 && boneIndex < numJoints)
             return CompiledBones[boneIndex].BoneName;
 

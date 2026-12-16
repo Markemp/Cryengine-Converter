@@ -38,6 +38,6 @@ public class UsdPrimvar<T>
             return $"({vector.X:F7}, {vector.Y:F7}, {vector.Z:F7})";
 
         // Add more type handling if needed
-        return value.ToString();
+        return value!.ToString()!;
     }
 }

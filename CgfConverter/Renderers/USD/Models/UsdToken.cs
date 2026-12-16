@@ -47,9 +47,9 @@ public class UsdToken<T> : UsdAttribute
             case IEnumerable<Matrix4x4> matrixList:
                 return $"[{string.Join(", ", matrixList.Select(x => new UsdMatrix4d("", x)))}]";
             case IEnumerable<T> genericList:
-                return $"[{string.Join(", ", genericList.Select(v => v.ToString()))}]";
+                return $"[{string.Join(", ", genericList.Select(v => v!.ToString()))}]";
             default:
-                return value.ToString();
+                return value!.ToString()!;
         }
     }
 

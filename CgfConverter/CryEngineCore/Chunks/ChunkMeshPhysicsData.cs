@@ -10,12 +10,12 @@ namespace CgfConverter.CryEngineCore
         public int Flags { get; set; }
         public int TetrahedraDataSize { get; set; }          // Bytes per data entry
         public int TetrahedraID { get; set; }                // Chunk ID of the data stream
-        public ChunkDataStream Tetrahedra { get; set; }
+        public ChunkDataStream? Tetrahedra { get; set; }
         public uint Reserved1 { get; set; }
         public uint Reserved2 { get; set; }
 
-        public PhysicsData physicsData { get; internal set; }  // if physicsdatasize != 0
-        public byte[] TetrahedraData { get; internal set; } // Array length TetrahedraDataSize.  
+        public PhysicsData? physicsData { get; internal set; }  // if physicsdatasize != 0
+        public byte[]? TetrahedraData { get; internal set; } // Array length TetrahedraDataSize.  
 
         public override string ToString()
         {

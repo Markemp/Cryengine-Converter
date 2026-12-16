@@ -10,7 +10,7 @@ public abstract class ChunkCompiledPhysicalProxies : Chunk        // 0xACDC0003:
     public uint BytesPerElement; // Bytes per data entry
     //public UInt32 Reserved1;
     //public UInt32 Reserved2;
-    public PhysicalProxy[] PhysicalProxies;
+    public PhysicalProxy[] PhysicalProxies = null!;
 
     public override string ToString() => $@"Chunk Type: {ChunkType}, ID: {ID:X}, Number of Targets: {NumPhysicalProxies}";
 }

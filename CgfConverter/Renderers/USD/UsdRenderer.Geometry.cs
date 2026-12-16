@@ -233,17 +233,17 @@ public partial class UsdRenderer
             meshPrim.Attributes.Add(new UsdPointsList("points", [.. verts.Data]));
 
             if (hasColors)
-                meshPrim.Attributes.Add(new UsdColorsList("displayColor", [.. colors.Data]));
+                meshPrim.Attributes.Add(new UsdColorsList("displayColor", [.. colors!.Data]));
             if (hasUVs)
-                meshPrim.Attributes.Add(new UsdTexCoordsList("st", [.. uvs.Data]));
+                meshPrim.Attributes.Add(new UsdTexCoordsList("st", [.. uvs!.Data]));
             if (hasUVs2)
-                meshPrim.Attributes.Add(new UsdTexCoordsList("st2", [.. uvs2.Data]));
+                meshPrim.Attributes.Add(new UsdTexCoordsList("st2", [.. uvs2!.Data]));
             if (hasNormals)
             {
                 // For faceVarying normals, expand the normals array to match faceVertexIndices
                 // by indexing into the normals using the same indices as vertices
                 var faceVaryingNormals = indices.Data
-                    .Select(idx => (int)idx < normals.Data.Length ? normals.Data[(int)idx] : Vector3.UnitY)
+                    .Select(idx => (int)idx < normals!.Data.Length ? normals.Data[(int)idx] : Vector3.UnitY)
                     .ToList();
                 meshPrim.Attributes.Add(new UsdNormalsList("normals", faceVaryingNormals));
             }
@@ -364,7 +364,7 @@ public partial class UsdRenderer
                     colorList.Add(vertUv.Color);
 
                     if (hasNormals)
-                        normalsList.Add(normals.Data[i]);
+                        normalsList.Add(normals!.Data[i]);
                 }
             }
 

@@ -52,7 +52,7 @@ public class Kcd2Tests
         var mat = MaterialUtilities.FromFile(@"D:\depot\KCD2\objects\characters\humans\shared\head\lashes.mtl", "lashes", objectDir);
         Assert.IsNotNull(mat);
         Assert.AreEqual("lashes", mat.Name);
-        Assert.AreEqual(1, mat.SubMaterials.Length);
+        Assert.AreEqual(1, mat.SubMaterials!.Length);
     }
 
     [TestMethod]

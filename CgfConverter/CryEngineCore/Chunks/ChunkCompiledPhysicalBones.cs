@@ -7,8 +7,8 @@ namespace CgfConverter.CryEngineCore;
 
 public abstract class ChunkCompiledPhysicalBones : Chunk
 {
-    public char[] Reserved;             // 32 byte array
-    public CompiledPhysicalBone RootPhysicalBone;       // First bone in the data structure.  Usually Bip01
+    public char[]? Reserved;             // 32 byte array
+    public CompiledPhysicalBone? RootPhysicalBone;       // First bone in the data structure.  Usually Bip01
     public int NumBones;                // Number of bones in the chunk
 
     public Dictionary<uint, CompiledPhysicalBone> PhysicalBoneDictionary = new Dictionary<uint, CompiledPhysicalBone>();  // Dictionary of all the CompiledBone objects based on bone name.
@@ -19,8 +19,8 @@ public abstract class ChunkCompiledPhysicalBones : Chunk
         // Root bone parent ID will be zero.
         if (bone.parentID != 0)
         {
-            CompiledPhysicalBone parent = PhysicalBoneList.Where(a => a.ControllerID == bone.parentID).FirstOrDefault();  // Should only be one parent.
-            parent.childIDs.Add(bone.ControllerID);
+            CompiledPhysicalBone? parent = PhysicalBoneList.Where(a => a.ControllerID == bone.parentID).FirstOrDefault();  // Should only be one parent.
+            parent!.childIDs.Add(bone.ControllerID);
         }
     }
 

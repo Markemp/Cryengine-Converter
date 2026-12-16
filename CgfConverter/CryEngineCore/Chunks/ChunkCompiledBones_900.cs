@@ -36,8 +36,8 @@ internal sealed class ChunkCompiledBones_900 : ChunkCompiledBones
             {
                 BoneList[i].ParentBone = BoneList[BoneList[i].ParentIndex];
                 BoneList[i].ParentControllerIndex = BoneList[i].ParentIndex;
-                BoneList[i].ParentBone.ChildIDs.Add(i);
-                BoneList[i].ParentBone.NumberOfChildren++;
+                BoneList[i].ParentBone!.ChildIDs.Add(i);
+                BoneList[i].ParentBone!.NumberOfChildren++;
             }
         }
     }

@@ -15,7 +15,7 @@ namespace CgfConverterTests.IntegrationTests;
 public class HuntIntegrationTests
 {
     private readonly TestUtils testUtils = new TestUtils();
-    string userHome;
+    string userHome = null!;
 
     [TestInitialize]
     public void Initialize()
@@ -97,7 +97,7 @@ public class HuntIntegrationTests
         CryEngine cryData = new(args[0], testUtils.argsHandler.Args.PackFileSystem);
         cryData.ProcessCryengineFiles();
 
-        Assert.AreEqual(1.00000f, cryData.Models[1].RootNode.LocalTransform.M11, TestUtils.delta);
+        Assert.AreEqual(1.00000f, cryData.Models[1].RootNode!.LocalTransform.M11, TestUtils.delta);
 
         ColladaModelRenderer colladaData = new(testUtils.argsHandler.Args, cryData);
         var daeObject = colladaData.DaeObject;

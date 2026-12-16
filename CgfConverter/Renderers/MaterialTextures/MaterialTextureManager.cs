@@ -247,7 +247,7 @@ public class MaterialTextureManager
         if (_textures.TryGetValue(key, out MaterialTexture? mt))
             return mt;
 
-        ColorRgba32[] data2 = new ColorRgba32[parent.Data.Length];
+        ColorRgba32[] data2 = new ColorRgba32[parent.Data!.Length];
         switch (channel)
         {
             case MaterialTextureChannel.Red:
@@ -279,7 +279,7 @@ public class MaterialTextureManager
         if (_textures.TryGetValue(key, out MaterialTexture? mt))
             return mt;
 
-        ColorRgba32[] data2 = new ColorRgba32[parent.Data.Length];
+        ColorRgba32[] data2 = new ColorRgba32[parent.Data!.Length];
         for (int i = 0; i < data2.Length; i++)
             data2[i] = new ColorRgba32(255, 255, 255, 255) - parent.Data[i];
 
@@ -296,9 +296,9 @@ public class MaterialTextureManager
         if (_textures.TryGetValue(key, out MaterialTexture? mt))
             return mt;
 
-        ColorRgba32[] data2 = new ColorRgba32[r.Data.Length];
+        ColorRgba32[] data2 = new ColorRgba32[r.Data!.Length];
         for (int i = 0; i < data2.Length; i++)
-            data2[i] = new ColorRgba32(r.Data[i].r, g.Data[i].r, b.Data[i].r, a?.Data[i].r ?? 0);
+            data2[i] = new ColorRgba32(r.Data![i].r, g.Data![i].r, b.Data![i].r, a?.Data![i].r ?? 0);
 
         return _textures[key] = new MaterialTexture(key, data2, r.Width, r.Height, a is null ? 3 : 4);
     }
@@ -315,9 +315,9 @@ public class MaterialTextureManager
         if (_textures.TryGetValue(key, out MaterialTexture? mt))
             return mt;
 
-        ColorRgba32[] data2 = rgb.Data.ToArray();
+        ColorRgba32[] data2 = rgb.Data!.ToArray();
         for (int i = 0; i < data2.Length; i++)
-            data2[i].a = a.Data[i].r;
+            data2[i].a = a.Data![i].r;
 
         return _textures[key] = new MaterialTexture(key, data2, rgb.Width, rgb.Height, 4);
     }
@@ -341,7 +341,7 @@ public class MaterialTextureManager
         if (_textures.TryGetValue(key, out MaterialTexture? mt))
             return mt;
 
-        ColorRgba32[] data = new ColorRgba32[spec.Data.Length];
+        ColorRgba32[] data = new ColorRgba32[spec.Data!.Length];
         byte bv = (byte) Math.Clamp(value * 255f, 0, 255);
         foreach (ref ColorRgba32 d in data.AsSpan())
             d.r = bv;

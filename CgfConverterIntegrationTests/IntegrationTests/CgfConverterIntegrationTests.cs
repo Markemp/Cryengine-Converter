@@ -17,7 +17,7 @@ namespace CgfConverterTests.IntegrationTests;
 public class CgfConverterIntegrationTests
 {
     private readonly TestUtils testUtils = new TestUtils();
-    string userHome;
+    string userHome = null!;
 
     [TestInitialize]
     public void Initialize()
@@ -142,7 +142,7 @@ public class CgfConverterIntegrationTests
         Assert.AreEqual(ChunkType.Node, cryData.Models[0].ChunkMap[47].ChunkType);
         var datastream = cryData.Models[0].ChunkMap[40] as ChunkDataStream;
 
-        Assert.AreEqual((uint)12, datastream.BytesPerElement);
+        Assert.AreEqual((uint)12, datastream!.BytesPerElement);
         Assert.AreEqual((uint)22252, datastream.NumElements);
 
         ColladaModelRenderer colladaData = new(testUtils.argsHandler.Args, cryData);

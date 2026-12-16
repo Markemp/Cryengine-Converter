@@ -123,7 +123,7 @@ public partial class ColladaModelRenderer : IRenderer
         var fileModified = DateTime.Now;
         ColladaAsset asset = new()
         {
-            Revision = Assembly.GetExecutingAssembly().GetName().Version.ToString()
+            Revision = Assembly.GetExecutingAssembly().GetName().Version!.ToString()
         };
         ColladaAssetContributor[] contributors = new ColladaAssetContributor[1];
         // Get the actual file creators from the Source Chunk

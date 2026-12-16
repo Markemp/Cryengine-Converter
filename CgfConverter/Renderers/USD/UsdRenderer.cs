@@ -128,7 +128,7 @@ public partial class UsdRenderer : IRenderer
 
         if (hasSkeleton)
         {
-            Log.D("Model has skeleton with {0} bones", _cryData.SkinningInfo.CompiledBones.Count);
+            Log.D("Model has skeleton with {0} bones", _cryData.SkinningInfo!.CompiledBones!.Count);
 
             var skelRoot = CreateSkeleton(out _controllerIdToJointPath, out _jointPaths, out _bonePathMap, out _compiledBoneIndexToJointIndex);
 

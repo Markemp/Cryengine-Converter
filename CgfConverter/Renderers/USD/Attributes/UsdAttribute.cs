@@ -47,7 +47,7 @@ public class UsdAttribute<T> : UsdAttribute
             double => "double",
             string => "string",
             IEnumerable => "string[]",
-            _ => throw new NotSupportedException($"Unsupported type {Value.GetType()}")
+            _ => throw new NotSupportedException($"Unsupported type {Value!.GetType()}")
         };
 
 

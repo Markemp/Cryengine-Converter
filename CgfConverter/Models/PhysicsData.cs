@@ -8,7 +8,7 @@ public sealed record PhysicsData
     // Collision or hitbox info.  Part of the MeshPhysicsData chunk
     public int Unknown4 { get; set; }
     public int Unknown5 { get; set; }
-    public float[] Unknown6 { get; set; }  // array length 3, Inertia?
+    public float[]? Unknown6 { get; set; }  // array length 3, Inertia?
     public Quaternion Rot { get; set; }  // Most definitely a quaternion. Probably describes rotation of the physics object.
     public Vector3 Center { get; set; }  // Center, or position. Probably describes translation of the physics object. Often corresponds to the center of the mesh data as described in the submesh chunk.
     public float Unknown10 { get; set; } // Mass?

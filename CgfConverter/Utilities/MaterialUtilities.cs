@@ -39,7 +39,7 @@ public static class MaterialUtilities
                 if (mat is MaterialRef)
                 {
                     // read the material from the reference.
-                    var matfile = Path.ChangeExtension(mat.Name, ".mtl");
+                    var matfile = Path.ChangeExtension(mat.Name!, ".mtl");
                     var matfileName = Path.GetFileNameWithoutExtension(matfile);
                     if (objectDir is not null)
                         matfile = Path.Combine(objectDir, matfile);
@@ -49,7 +49,7 @@ public static class MaterialUtilities
                 }
                 else
                 {
-                    Material mat1 = materialsBase[i] as Material;
+                    Material mat1 = (materialsBase[i] as Material)!;
 
                     // Add MatLayers
                     fullMats.Add(mat1);
