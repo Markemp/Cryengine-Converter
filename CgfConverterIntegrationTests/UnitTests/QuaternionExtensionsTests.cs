@@ -115,7 +115,7 @@ public class QuaternionExtensionsTests
         var expectedMatrix = Matrix3x3.Identity;
         var actualMatrix = q.ConvertToRotationMatrix();
 
-        AssertExtensions.AreEqual(expectedMatrix, actualMatrix, 0.000005);
+        NumericAssert.AreEqual(expectedMatrix, actualMatrix, 0.000005);
     }
 
     [TestMethod]
@@ -144,7 +144,7 @@ public class QuaternionExtensionsTests
 
         var actualMatrix = q.ConvertToRotationMatrix();
 
-        AssertExtensions.AreEqual(expectedMatrix, actualMatrix, 0.000001);
+        NumericAssert.AreEqual(expectedMatrix, actualMatrix, 0.000001);
     }
 
     [TestMethod]
@@ -160,7 +160,7 @@ public class QuaternionExtensionsTests
 
         var actualMatrix = q.ConvertToRotationMatrix();
 
-        AssertExtensions.AreEqual(expectedMatrix, actualMatrix, 0.000001);
+        NumericAssert.AreEqual(expectedMatrix, actualMatrix, 0.000001);
     }
 
     [TestMethod]
@@ -176,7 +176,7 @@ public class QuaternionExtensionsTests
 
         var actualMatrix = q.ConvertToRotationMatrix();
 
-        AssertExtensions.AreEqual(expectedMatrix, actualMatrix, 0.000001);
+        NumericAssert.AreEqual(expectedMatrix, actualMatrix, 0.000001);
     }
 
     [TestMethod]
@@ -190,7 +190,7 @@ public class QuaternionExtensionsTests
         var actualMatrix = q.ConvertToRotationMatrix();
         var transposed = Matrix3x3.Transpose(actualMatrix);
 
-        AssertExtensions.AreEqual(expectedMatrix, transposed, 0.00001);
+        NumericAssert.AreEqual(expectedMatrix, transposed, 0.00001);
     }
 
     [TestMethod]
@@ -209,7 +209,7 @@ public class QuaternionExtensionsTests
 
         Matrix4x4.Invert(worldMatrix, out Matrix4x4 actualMatrix);
 
-        AssertExtensions.AreEqual(expectedMatrix, actualMatrix, 0.0001);
+        NumericAssert.AreEqual(expectedMatrix, actualMatrix, 0.0001);
     }
 
     [TestMethod]

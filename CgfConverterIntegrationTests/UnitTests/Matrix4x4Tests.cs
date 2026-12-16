@@ -115,7 +115,7 @@ public class Matrix4x4Tests
         Matrix4x4 actualBPM;
         Matrix4x4.Invert(reader.ReadMatrix3x4().ConvertToTransformMatrix(), out actualBPM);
 
-        AssertExtensions.AreEqual(expectedBPM, actualBPM, TestUtils.delta);
+        NumericAssert.AreEqual(expectedBPM, actualBPM, TestUtils.delta);
     }
 
     private Vector3 GetTestVector3()

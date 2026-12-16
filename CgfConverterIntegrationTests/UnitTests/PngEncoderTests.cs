@@ -50,7 +50,7 @@ public class PngEncoderTests
     [TestMethod]
     public void Encode_TooLittleData_Throws()
     {
-        Assert.ThrowsException<ArgumentException>(() => PngEncoder.Encode(new byte[11], 2, 2, hasAlpha: false));
+        Assert.ThrowsExactly<ArgumentException>(() => PngEncoder.Encode(new byte[11], 2, 2, hasAlpha: false));
     }
 
     /// <summary>Independent minimal PNG decoder: validates signature and CRCs, inflates and unfilters IDAT.</summary>
