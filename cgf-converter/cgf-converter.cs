@@ -66,6 +66,10 @@ public class Program
                 ExportSingleModel(inputFile);
             else if (CryTerrain.SupportsFile(inputFile))
                 ExportSingleTerrain(inputFile);
+            else
+                continue;
+
+            Console.WriteLine($"Converted: {inputFile}");
         }
 
         Log.I("Finished.");
@@ -83,12 +87,16 @@ public class Program
             while (workers.Count >= _args.MaxThreads || (workers.Any() && i == _args.InputFiles.Count))
             {
                 var task = await Task.WhenAny(workers.Keys);
-                if (!workers.Remove(task, out var failedFile))
+                if (!workers.Remove(task, out var finishedFile))
                     continue;
                 if (!task.IsFaulted || task.Exception is null)
+                {
+                    Console.WriteLine($"Converted: {finishedFile}");
                     continue;
-                
-                Log.E(task.Exception, "Failed to render: {0}", failedFile);
+                }
+
+                Console.WriteLine($"Failed: {finishedFile}");
+                Log.E(task.Exception, "Failed to render: {0}", finishedFile);
                 numErrorsOccurred++;
             }
 
