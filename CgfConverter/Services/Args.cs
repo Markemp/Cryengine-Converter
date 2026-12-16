@@ -64,6 +64,8 @@ public sealed class Args
     public List<string> ExcludeShaderNames { get; internal set; } = [];
     /// <summary>Include animations in the conversion output</summary>
     public bool IncludeAnimations { get; internal set; }
+    /// <summary>-version was passed: the version was printed and the program should exit successfully</summary>
+    public bool VersionRequested { get; internal set; }
 
     public override string ToString() => $@"Input file: {InputFiles}, Object Dir: {string.Join(',', DataDir)}";
 }

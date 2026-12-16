@@ -92,6 +92,11 @@ public sealed class ArgsHandler
                 case "-usage":
                     PrintUsage();
                     return 1;
+                case "-version":
+                case "--version":
+                    Console.WriteLine($"CryEngine Converter v{GetInformationalVersion()}");
+                    Args.VersionRequested = true;
+                    return 0;
                 case "-smooth":
                     Args.Smooth = true;
                     break;
@@ -192,7 +197,18 @@ public sealed class ArgsHandler
                     Args.IncludeAnimations = true;
                     break;
                 default:
-                    lookupInputs.Add(inputArgs[i]);
+                    if (inputArgs[i].Length > 1 && inputArgs[i].StartsWith('@'))
+                    {
+                        var listFile = inputArgs[i][1..];
+                        if (!File.Exists(listFile))
+                        {
+                            HelperMethods.Log(LogLevelEnum.Error, "List file does not exist: {0}", listFile);
+                            return 1;
+                        }
+                        lookupInputs.AddRange(ReadListFile(listFile));
+                    }
+                    else
+                        lookupInputs.Add(inputArgs[i]);
                     break;
             }
         }
@@ -308,13 +324,15 @@ public sealed class ArgsHandler
     public static void PrintUsage()
     {
         Console.WriteLine();
-        Console.WriteLine("cgf-converter [-usage] | <.cgf file> [-dae] [-obj] [-glb] [-gltf] [-usd] [-notex/-png/-tif/-tga] [-excludenode <nodename>] [-excludemat <matname>] [-loglevel <LogLevel>] [-objectdir <ObjectDir>] [-anim]");
+        Console.WriteLine("cgf-converter [-usage] | [-version] | <.cgf file> [@<listfile>] [-dae] [-obj] [-glb] [-gltf] [-usd] [-notex/-png/-tif/-tga] [-excludenode <nodename>] [-excludemat <matname>] [-loglevel <LogLevel>] [-objectdir <ObjectDir>] [-anim]");
         Console.WriteLine();
         Console.WriteLine($"CryEngine Converter v{GetInformationalVersion()}");
         Console.WriteLine();
         Console.WriteLine("-usage:            Prints out the usage statement");
+        Console.WriteLine("-version/--version: Prints the converter version and exits");
         Console.WriteLine();
         Console.WriteLine("<.cgf file>:       The name of the .cgf, .cga, .chr, .anim, .dba or .skin file to process.");
+        Console.WriteLine("@<listfile>:       A UTF-8 text file of input files to process, one per line. Blank lines and lines starting with # are ignored.");
         Console.WriteLine("-objectdir:        (Optional but highly recommended) The name where the base Objects directory is located (i.e. where the .pak files were extracted).");
         Console.WriteLine("                   Defaults to current directory. Some packfile formats may accept additional options in the form of some.pack.file?key=value&key2=value2.");
         Console.WriteLine("-mtl/mat/material:  (Optional) The material file to use.");
@@ -364,6 +382,12 @@ public sealed class ArgsHandler
         Console.WriteLine("-loglevel:         Set the output log level (verbose, debug, info, warn, error, critical, none)");
         Console.WriteLine();
     }
+
+    /// <summary>Input paths from a UTF-8 list file: one per line, trimmed, skipping blank lines and # comments.</summary>
+    private static IEnumerable<string> ReadListFile(string path) =>
+        File.ReadLines(path, System.Text.Encoding.UTF8)
+            .Select(line => line.Trim())
+            .Where(line => line.Length > 0 && !line.StartsWith('#'));
 
     private static string GetInformationalVersion()
     {
