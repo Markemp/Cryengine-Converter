@@ -1,6 +1,7 @@
-using CgfConverter.CryEngineCore;
+﻿using CgfConverter.CryEngineCore;
 using CgfConverter.Models;
 using CgfConverter.Models.Structs;
+using CgfConverter.Renderers.USD.Attributes;
 using CgfConverter.Renderers.USD.Models;
 using System;
 using System.Collections.Generic;
@@ -291,8 +292,9 @@ public partial class UsdRenderer
 
                 if (isAdditive)
                 {
-                    // Additive animations: rotation is also a delta from rest
-                    rotation = restRotation * rotation;
+                    (position, rotation) = BakeAdditive(restTranslation, restRotation,
+                        track.Positions.Count > 0 ? position : null,
+                        track.Rotations.Count > 0 ? rotation : null);
                 }
 
                 translations.Add(position);
@@ -315,6 +317,7 @@ public partial class UsdRenderer
         skelAnim.Attributes.Add(new UsdTimeSampledFloat3Array("translations", translationSamples));
         skelAnim.Attributes.Add(new UsdTimeSampledQuatfArray("rotations", rotationSamples));
         skelAnim.Attributes.Add(new UsdTimeSampledHalf3Array("scales", scaleSamples));
+        skelAnim.Attributes.Add(new UsdBool("cryengine:additive", isAdditive, isUniform: true));
 
         return (skelAnim, durationFrames);
     }
@@ -942,13 +945,9 @@ public partial class UsdRenderer
 
                 if (isAdditive)
                 {
-                    // Convert additive deltas to absolute transforms:
-                    // Additive rotation: absolute = rest * delta
-                    // Additive translation: absolute = rest + delta (translation already has rest if no pos track)
-                    rotation = restRotation * rotation;
-                    // For additive with position track, add animation delta to rest
-                    if (controller.HasPosTrack)
-                        translation = restTranslation + translation;
+                    (translation, rotation) = BakeAdditive(restTranslation, restRotation,
+                        controller.HasPosTrack ? translation : null,
+                        controller.HasRotTrack ? rotation : null);
                 }
 
                 translations.Add(translation);
@@ -979,8 +978,41 @@ public partial class UsdRenderer
         // Add time-sampled scales (required by USD SkelAnimation spec, must be half3[])
         skelAnim.Attributes.Add(new UsdTimeSampledHalf3Array("scales", scaleSamples));
 
+        skelAnim.Attributes.AddRange(MotionAttributes(anim.MotionParams));
+
         return (skelAnim, endFrame);
     }
+
+    /// <summary>
+    /// Bakes an additive key onto the rest pose the way CryEngine plays an additive clip on
+    /// its own (Command_Commands.cpp): rotation = delta * rest, translation = rest + delta,
+    /// each only for the tracks the joint has. Additive keys are relative to the clip's first
+    /// frame, which the resource compiler drops.
+    /// </summary>
+    internal static (Vector3 translation, Quaternion rotation) BakeAdditive(
+        Vector3 restTranslation, Quaternion restRotation, Vector3? deltaTranslation, Quaternion? deltaRotation) =>
+        (deltaTranslation is { } t ? restTranslation + t : restTranslation,
+         deltaRotation is { } q ? Quaternion.Normalize(q * restRotation) : restRotation);
+
+    /// <summary>
+    /// The clip's motion parameters from the DBA, as uniform cryengine:* attributes on the
+    /// SkelAnimation, so importers can tell additive clips apart and use the game's own
+    /// travel figures. Start/end locations are where the clip's root sat in the source DCC
+    /// scene; the root track itself is stored relative to the start location.
+    /// </summary>
+    internal static List<UsdAttribute> MotionAttributes(ChunkController_905.MotionParams905 mp) =>
+    [
+        new UsdBool("cryengine:additive", (mp.AssetFlags & ChunkController_905.AssetFlags.Additive) != 0, isUniform: true),
+        new UsdAttribute<float>("cryengine:moveSpeed", mp.MoveSpeed, true),
+        new UsdAttribute<float>("cryengine:turnSpeed", mp.TurnSpeed, true),
+        new UsdAttribute<float>("cryengine:assetTurn", mp.AssetTurn, true),
+        new UsdAttribute<float>("cryengine:distance", mp.Distance, true),
+        new UsdAttribute<float>("cryengine:slope", mp.Slope, true),
+        new UsdAttribute<Vector3>("cryengine:startPosition", mp.StartLocationV, true),
+        new UsdAttribute<Quaternion>("cryengine:startRotation", mp.StartLocationQ, true),
+        new UsdAttribute<Vector3>("cryengine:endPosition", mp.EndLocationV, true),
+        new UsdAttribute<Quaternion>("cryengine:endRotation", mp.EndLocationQ, true),
+    ];
 
     /// <summary>
     /// Samples position at a given frame using linear interpolation.
