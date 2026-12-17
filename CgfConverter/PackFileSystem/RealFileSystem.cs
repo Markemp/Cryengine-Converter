@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using Extensions;
@@ -10,12 +10,13 @@ public class RealFileSystem : IPackFileSystem
 {
     private readonly string _rootPath;
 
+    // Caches are shared by the parallel conversion workers, so they must be concurrent.
     // Cache: lowercased directory path → actual entry names in that directory
-    private readonly Dictionary<string, string[]> _dirFileCache = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, string[]> _dirSubdirCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, string[]> _dirFileCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, string[]> _dirSubdirCache = new(StringComparer.OrdinalIgnoreCase);
 
     // Cache: lowercased full path → resolved actual path on disk
-    private readonly Dictionary<string, string?> _resolvedPathCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, string?> _resolvedPathCache = new(StringComparer.OrdinalIgnoreCase);
 
     public RealFileSystem(string rootPath)
     {
@@ -127,14 +128,8 @@ public class RealFileSystem : IPackFileSystem
         if (File.Exists(directPath))
             return directPath;
 
-        // Check resolved path cache
-        if (_resolvedPathCache.TryGetValue(directPath, out var cached))
-            return cached;
-
-        // Slow path: walk segments case-insensitively
-        var resolved = ResolvePathCaseInsensitive(directPath);
-        _resolvedPathCache[directPath] = resolved;
-        return resolved;
+        // Slow path (cached): walk segments case-insensitively
+        return _resolvedPathCache.GetOrAdd(directPath, ResolvePathCaseInsensitive);
     }
 
     /// <summary>
@@ -211,41 +206,21 @@ public class RealFileSystem : IPackFileSystem
         return fileMatch;
     }
 
-    private string[] GetCachedSubdirectories(string directory)
-    {
-        if (_dirSubdirCache.TryGetValue(directory, out var cached))
-            return cached;
+    private string[] GetCachedSubdirectories(string directory) =>
+        _dirSubdirCache.GetOrAdd(directory, static d => ListOrEmpty(Directory.GetDirectories, d));
 
+    private string[] GetCachedFiles(string directory) =>
+        _dirFileCache.GetOrAdd(directory, static d => ListOrEmpty(Directory.GetFiles, d));
+
+    private static string[] ListOrEmpty(Func<string, string[]> list, string directory)
+    {
         try
         {
-            var subdirs = Directory.GetDirectories(directory);
-            _dirSubdirCache[directory] = subdirs;
-            return subdirs;
+            return list(directory);
         }
         catch (Exception)
         {
-            var empty = Array.Empty<string>();
-            _dirSubdirCache[directory] = empty;
-            return empty;
-        }
-    }
-
-    private string[] GetCachedFiles(string directory)
-    {
-        if (_dirFileCache.TryGetValue(directory, out var cached))
-            return cached;
-
-        try
-        {
-            var files = Directory.GetFiles(directory);
-            _dirFileCache[directory] = files;
-            return files;
-        }
-        catch (Exception)
-        {
-            var empty = Array.Empty<string>();
-            _dirFileCache[directory] = empty;
-            return empty;
+            return [];
         }
     }
 }

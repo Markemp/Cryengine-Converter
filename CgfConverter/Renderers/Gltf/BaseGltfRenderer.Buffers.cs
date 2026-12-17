@@ -11,7 +11,7 @@ using CgfConverter.Renderers.Gltf.Models;
 using CgfConverter.Renderers.MaterialTextures;
 using CgfConverter.Utilities;
 using Newtonsoft.Json;
-using static DDSUnsplitter.Library.DDSUnsplitter;
+using static Extensions.FileHandlingExtensions;
 
 namespace CgfConverter.Renderers.Gltf;
 
@@ -512,7 +512,7 @@ public partial class BaseGltfRenderer
                 try
                 {
                     Log.D($"Combining texture file {originalPath}");
-                    Combine(originalPath);
+                    CombineTexture(originalPath);
                 }
                 catch (Exception ex)
                 {

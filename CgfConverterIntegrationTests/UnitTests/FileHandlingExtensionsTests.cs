@@ -65,4 +65,14 @@ public class FileHandlingExtensionsTests
         var result = CombineAndNormalizePath("c:/dir", "material.mtl");
         Assert.AreEqual($"c:{S}dir{S}material.mtl", result);
     }
+
+    [TestMethod]
+    public void CombineAndNormalizePath_ManyThreads_ReturnsCorrectPaths()
+    {
+        // More than 1000 distinct paths, so the cache also gets cleared while other threads use it.
+        System.Threading.Tasks.Parallel.For(0, 20_000, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = 16 }, i =>
+        {
+            Assert.AreEqual($"objects{S}dir{i}{S}file.dds", CombineAndNormalizePath($"objects/./dir{i}/file.dds"));
+        });
+    }
 }

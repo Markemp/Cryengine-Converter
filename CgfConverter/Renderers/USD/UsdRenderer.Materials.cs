@@ -6,7 +6,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using static DDSUnsplitter.Library.DDSUnsplitter;
 using static Extensions.FileHandlingExtensions;
 
 namespace CgfConverter.Renderers.USD;
@@ -312,7 +311,7 @@ public partial class UsdRenderer
                 long sizeBefore = fileInfo.Exists ? fileInfo.Length : -1;
                 Log.D($"Combining texture file {textureFile} (exists={fileInfo.Exists}, size={sizeBefore})");
 
-                string result = Combine(textureFile);
+                string result = CombineTexture(textureFile);
 
                 fileInfo.Refresh();
                 long sizeAfter = fileInfo.Exists ? fileInfo.Length : -1;

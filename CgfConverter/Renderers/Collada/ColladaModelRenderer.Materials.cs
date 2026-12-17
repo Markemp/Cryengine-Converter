@@ -20,7 +20,6 @@ using System.IO;
 using System.Linq;
 using System.Xml;
 using static Extensions.FileHandlingExtensions;
-using static DDSUnsplitter.Library.DDSUnsplitter;
 
 namespace CgfConverter.Renderers.Collada;
 
@@ -301,7 +300,7 @@ public partial class ColladaModelRenderer
                 if (_args.UnsplitTextures)
                 {
                     Log.D($"Combining texture file {textureFile}");
-                    Combine(textureFile);
+                    CombineTexture(textureFile);
                 }
             }
             catch (Exception ex)
