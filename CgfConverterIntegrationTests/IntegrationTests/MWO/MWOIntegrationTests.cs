@@ -379,13 +379,14 @@ public class MWOIntegrationTests
     public void RavenCockpit_UsdMaterialsRecordTheirMtlSource()
     {
         // Importers rebuild materials from the .mtl, so each USD material names its source file
+        // (relative to the game directory, the same whether it's loose or in a pack file)
         // and its submaterial (index into the .mtl, and name).
         var cryData = ProcessCryEngineFile($@"{objectDir}\Objects\mechs\raven\cockpit_standard\raven_a_cockpit_standard.cga");
         var usdOutput = GenerateUsdString(cryData);
 
         var glass = usdOutput[usdOutput.IndexOf("def Material \"raven_a_cockpit_standard_mtl_glass\"")..];
         glass = glass[..glass.IndexOf("def Shader")];
-        StringAssert.Contains(glass, "uniform string cryengine:mtl = \"d:/depot/mwo/Objects/mechs/raven/cockpit_standard/raven_a_cockpit_standard.mtl\"",
+        StringAssert.Contains(glass, "uniform string cryengine:mtl = \"Objects/mechs/raven/cockpit_standard/raven_a_cockpit_standard.mtl\"",
             System.StringComparison.OrdinalIgnoreCase);
         StringAssert.Contains(glass, "uniform int cryengine:submaterialIndex = 11");
         StringAssert.Contains(glass, "uniform string cryengine:submaterialName = \"glass\"");
