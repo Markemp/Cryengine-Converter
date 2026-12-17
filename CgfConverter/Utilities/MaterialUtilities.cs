@@ -12,6 +12,44 @@ public static class MaterialUtilities
 {
     private static readonly TaggedLogger Log = new(nameof(MaterialUtilities));
 
+    /// <summary>
+    /// Rewrites texture paths written relative to the .mtl ("./x.tif", "../x.tif", common in KCD2)
+    /// as paths from the .mtl's folder, so renderers resolve them like game-root paths.
+    /// </summary>
+    public static void ResolveRelativeTextures(Material material, string mtlPath) =>
+        ResolveRelativeTextures(material, Path.GetDirectoryName(mtlPath) ?? "", new HashSet<Material>(ReferenceEqualityComparer.Instance));
+
+    private static void ResolveRelativeTextures(Material material, string mtlDir, HashSet<Material> visited)
+    {
+        if (!visited.Add(material))
+            return; // a basic material is its own submaterial
+
+        foreach (var texture in material.Textures ?? [])
+        {
+            if (texture.File is not null)
+                texture.File = RelativeToMtl(texture.File, mtlDir) ?? texture.File;
+        }
+
+        foreach (var sub in material.SubMaterials ?? [])
+        {
+            if (sub is not null)
+                ResolveRelativeTextures(sub, mtlDir, visited);
+        }
+    }
+
+    private static string? RelativeToMtl(string file, string mtlDir)
+    {
+        var rel = file.Replace('\\', '/');
+        if (!rel.StartsWith("./") && !rel.StartsWith("../"))
+            return null;
+
+        var dir = mtlDir;
+        for (; rel.StartsWith("../"); rel = rel[3..])
+            dir = Path.GetDirectoryName(dir) ?? "";
+
+        return Path.Combine(dir, rel.StartsWith("./") ? rel[2..] : rel);
+    }
+
     public static Material? FromFile(string path, string? materialName, string? objectDir = null) =>
         FromStream(new FileStream(path, FileMode.Open, FileAccess.Read), materialName, objectDir, true);
 

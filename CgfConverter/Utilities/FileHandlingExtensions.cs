@@ -1,6 +1,7 @@
 using CgfConverter.PackFileSystem;
 using CgfConverter.Utilities;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,6 +10,18 @@ namespace Extensions;
 
 public static class FileHandlingExtensions
 {
+    private static readonly ConcurrentDictionary<string, object> _combineLocks = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Combines a split .dds in place (see DDSUnsplitter). One file at a time per path: models
+    /// converted in parallel share textures, and two threads rewriting one file corrupt it.
+    /// </summary>
+    public static string CombineTexture(string path)
+    {
+        lock (_combineLocks.GetOrAdd(Path.GetFullPath(path), _ => new object()))
+            return DDSUnsplitter.Library.DDSUnsplitter.Combine(path);
+    }
+
     /// <summary>Material texture file extensions used to search resolve texture paths to files on disk</summary>
     private static readonly string?[] TextureExtensions = { null, ".dds", ".png", ".tif" };
 
@@ -67,8 +80,8 @@ public static class FileHandlingExtensions
         return NormalizePath(Path.ChangeExtension(imagePath, ".dds"));
     }
 
-    // Cache frequently normalized paths
-    private static readonly Dictionary<string, string> _normalizedPathCache =
+    // Cache frequently normalized paths (shared by parallel conversion workers)
+    private static readonly ConcurrentDictionary<string, string> _normalizedPathCache =
         new(StringComparer.InvariantCultureIgnoreCase);
 
     /// <summary>
