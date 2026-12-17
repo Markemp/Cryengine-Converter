@@ -550,6 +550,7 @@ public partial class CryEngine
                 modelName,
                 ObjectDir,
                 closeAfter: true);
+            MaterialUtilities.ResolveRelativeTextures(material, fullyQualifiedPath);
 
             Materials.Add(key, material);
             if (!MaterialFiles.Contains(key))
@@ -603,6 +604,7 @@ public partial class CryEngine
                 materialFile,
                 ObjectDir,
                 closeAfter: true);
+            MaterialUtilities.ResolveRelativeTextures(materials, fullyQualifiedPath);
 
             Materials.Add(key, materials);
             Log.D("Successfully loaded material file: {0}", materialFile);
