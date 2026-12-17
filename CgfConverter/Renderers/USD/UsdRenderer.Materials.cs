@@ -30,8 +30,9 @@ public partial class UsdRenderer
                 continue;
             }
 
-            foreach (var submat in material.SubMaterials)
+            for (int index = 0; index < material.SubMaterials.Length; index++)
             {
+                var submat = material.SubMaterials[index];
                 var matName = GetMaterialName(matKey, submat.Name);
                 var cleanMatName = CleanPathString(matName);
 
@@ -47,6 +48,7 @@ public partial class UsdRenderer
                 usdMat.Attributes.Add(new UsdToken<string>(
                     "outputs:surface.connect",
                     $"</{_rootPrimName}/_materials/{cleanMatName}/Principled_BSDF.outputs:surface>"));
+                usdMat.Attributes.AddRange(MaterialSourceAttributes(material.SourceFileName, index, submat.Name));
                 usdMat.Children.AddRange(CreateShaders(submat, matKey, cleanMatName));
                 matList.Add(usdMat);
             }
@@ -342,6 +344,19 @@ public partial class UsdRenderer
         usdImageTexture.Attributes.Add(new UsdToken<string>("inputs:sourceColorSpace", isBumpmap));
 
         return usdImageTexture;
+    }
+
+    /// <summary>
+    /// Where the material came from, so importers can rebuild it from the .mtl: the file (only
+    /// when it's on disk), the submaterial's index in it, and its name.
+    /// </summary>
+    private static IEnumerable<UsdAttribute> MaterialSourceAttributes(string? mtlFile, int index, string? name)
+    {
+        if (mtlFile is not null)
+            yield return new UsdAttribute<string>("cryengine:mtl", mtlFile, true);
+        yield return new UsdAttribute<int>("cryengine:submaterialIndex", index, true);
+        if (name is not null)
+            yield return new UsdAttribute<string>("cryengine:submaterialName", name, true);
     }
 
     private static string GetMaterialName(string matKey, string? submatName)

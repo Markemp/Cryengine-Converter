@@ -551,6 +551,7 @@ public partial class CryEngine
                 ObjectDir,
                 closeAfter: true);
             MaterialUtilities.ResolveRelativeTextures(material, fullyQualifiedPath);
+            material.SourceFileName = LooseFilePath(fullyQualifiedPath);
 
             Materials.Add(key, material);
             if (!MaterialFiles.Contains(key))
@@ -605,6 +606,7 @@ public partial class CryEngine
                 ObjectDir,
                 closeAfter: true);
             MaterialUtilities.ResolveRelativeTextures(materials, fullyQualifiedPath);
+            materials.SourceFileName = LooseFilePath(fullyQualifiedPath);
 
             Materials.Add(key, materials);
             Log.D("Successfully loaded material file: {0}", materialFile);
@@ -1530,6 +1532,19 @@ public partial class CryEngine
         // Cache the result (even if null) to avoid repeated lookups
         _materialPathCache[materialFile] = result;
         return result;
+    }
+
+    /// <summary>
+    /// The absolute path of a file that exists on disk (forward slashes), or null when it only
+    /// exists inside a pack file, where importers can't read it.
+    /// </summary>
+    private string? LooseFilePath(string path)
+    {
+        var candidates = Path.IsPathFullyQualified(path) || ObjectDir is null
+            ? [path]
+            : new[] { Path.Combine(ObjectDir, path), path };
+        var found = candidates.FirstOrDefault(File.Exists);
+        return found is null ? null : Path.GetFullPath(found).Replace('\\', '/');
     }
 
     public bool IsIvoFile => Models.Count > 0 && (Models[0].FileSignature?.Equals("#ivo") ?? false);
