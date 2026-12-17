@@ -343,7 +343,7 @@ public partial class CryEngine
                             Vertices = GetRequiredDatastream<Vector3>(mesh.VerticesData),
                             Colors = GetRequiredDatastream<IRGBA>(mesh.ColorsData),
                             VertUVs = GetRequiredDatastream<VertUV>(mesh.VertsUVsData),
-                            Normals = GetRequiredDatastream<Vector3>(mesh.NormalsData),
+                            Normals = GetNormals(mesh),
                             Tangents = GetRequiredDatastream<Quaternion>(mesh.QTangentsData)
                                 ?? GetRequiredDatastream<Quaternion>(mesh.TangentsData),
                             BoneMappings = GetRequiredDatastream<MeshBoneMapping>(mesh.BoneMapData),
@@ -1540,6 +1540,26 @@ public partial class CryEngine
     {
         var chunk = Models[^1].ChunkMap[chunkId] as ChunkDataStream;
         return chunk?.Data as Datastream<T>;
+    }
+
+    /// <summary>
+    /// The normals CryEngine shades with: derived from the 16-byte tangent stream when there is one,
+    /// since the separate normals stream can be stale (MWO parts keep their pre-export orientation in it).
+    /// A degenerate tangent frame falls back to that vertex's normals-stream value.
+    /// </summary>
+    private Datastream<Vector3>? GetNormals(ChunkMesh mesh)
+    {
+        var stream = GetRequiredDatastream<Vector3>(mesh.NormalsData);
+        if (mesh.TangentsData == 0 || (Models[^1].ChunkMap[mesh.TangentsData] as ChunkDataStream)?.TangentNormals is not { } fromTangents)
+            return stream;
+
+        var normals = fromTangents.Data;
+        for (int i = 0; i < normals.Length; i++)
+        {
+            if (normals[i] == Vector3.Zero && stream is not null && i < stream.Data.Length)
+                normals[i] = stream.Data[i];
+        }
+        return fromTangents;
     }
 
     private Datastream<T>? GetRequiredDatastream<T>(int chunkId)
