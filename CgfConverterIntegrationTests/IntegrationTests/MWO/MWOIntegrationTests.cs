@@ -342,6 +342,39 @@ public class MWOIntegrationTests
         Assert.AreEqual("atlas_body_mtl_atlas_body", dae.Library_Materials.Material[0].Name);
     }
 
+    [TestMethod]
+    public void RavenThigh_NormalsComeFromTangentStream()
+    {
+        // The thigh's normals stream is stale (still in the part's pre-export orientation: mean
+        // agreement with its faces is about 0.1). Its tangent stream matches the geometry.
+        var cryData = ProcessCryEngineFile($@"{objectDir}\Objects\mechs\raven\body\rvn_right_leg_thigh.cga");
+        var geometry = cryData.Nodes.Single(n => n.Name == "rvn_right_leg_thigh").MeshData!.GeometryInfo!;
+        var verts = geometry.Vertices!.Data;
+        var normals = geometry.Normals!.Data;
+        var indices = geometry.Indices!.Data;
+
+        double sum = 0;
+        int count = 0;
+        for (int i = 0; i + 2 < indices.Length; i += 3)
+        {
+            var face = System.Numerics.Vector3.Cross(verts[indices[i + 1]] - verts[indices[i]], verts[indices[i + 2]] - verts[indices[i]]);
+            if (face.Length() < 1e-9f)
+                continue;
+            face = System.Numerics.Vector3.Normalize(face);
+            for (int j = 0; j < 3; j++, count++)
+                sum += System.Numerics.Vector3.Dot(normals[indices[i + j]], face);
+        }
+
+        Assert.IsGreaterThan(0.9, sum / count, "Vertex normals should agree with the faces they shade");
+
+        // The 16-byte stream is tangent then bitangent; the tangent must be kept (it was overwritten).
+        var tangent = geometry.Tangents!.Data[0];
+        Assert.AreEqual(0.9009674, tangent.X, 1e-4);
+        Assert.AreEqual(-0.4338206, tangent.Y, 1e-4);
+        Assert.AreEqual(0.0043336, tangent.Z, 1e-4);
+        Assert.AreEqual(-1, tangent.W, 1e-4);
+    }
+
     #endregion
 
     #region .chr Skeleton and Skinning

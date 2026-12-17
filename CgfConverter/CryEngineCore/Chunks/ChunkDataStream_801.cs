@@ -121,22 +121,18 @@ internal sealed class ChunkDataStream_801 : ChunkDataStream
 
             case DatastreamType.TANGENTS:
                 var tangents = new Quaternion[NumElements];
-                var bitangents = new Quaternion[NumElements];
-                for (int i = 0; i < NumElements; i++)
+                switch (BytesPerElement)
                 {
-                    switch (BytesPerElement)
-                    {
-                        case 0x10:  // 16 bytes
+                    case 0x10:  // tangent then bitangent (SPipTangents)
+                        ReadTangentFrames(b, tangents);
+                        break;
+                    case 0x08:
+                        for (int i = 0; i < NumElements; i++)
                             tangents[i] = b.ReadQuaternion(InputType.SNorm);
-                            tangents[i] = b.ReadQuaternion(InputType.SNorm); // not really using these
-                            break;
-                        case 0x08:
-                            tangents[i] = b.ReadQuaternion(InputType.SNorm);
-                            break;
-                        default:
-                            throw new UnsupportedDataFormatException(DataStreamType, BytesPerElement,
-                                $"Unsupported bytes per element {BytesPerElement} for Tangent data");
-                    }
+                        break;
+                    default:
+                        throw new UnsupportedDataFormatException(DataStreamType, BytesPerElement,
+                            $"Unsupported bytes per element {BytesPerElement} for Tangent data");
                 }
                 Data = new Datastream<Quaternion>(DataStreamType, NumElements, BytesPerElement, tangents);
                 break;
