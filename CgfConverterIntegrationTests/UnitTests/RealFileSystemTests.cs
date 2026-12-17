@@ -156,4 +156,20 @@ public class RealFileSystemTests
         using (var stream2 = _fs.GetStream(Path.Combine("objects", "ships", "Hornet.MTL")))
             Assert.IsNotNull(stream2);
     }
+
+    [TestMethod]
+    public void Exists_ManyThreadsMissingPaths_DoesNotCorruptCaches()
+    {
+        // Missing paths skip the File.Exists fast path and write the resolution caches,
+        // which is what parallel model conversion does when probing for .mtl/.dds files.
+        for (var d = 0; d < 50; d++)
+            Directory.CreateDirectory(Path.Combine(_tempDir, "Objects", $"Dir{d}"));
+
+        System.Threading.Tasks.Parallel.For(0, 20_000, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = 16 }, i =>
+        {
+            Assert.IsFalse(_fs.Exists(Path.Combine("objects", $"dir{i % 50}", $"missing{i}.dds")));
+        });
+
+        Assert.IsTrue(_fs.Exists(Path.Combine("objects", "ships", "Hornet.MTL")));
+    }
 }
