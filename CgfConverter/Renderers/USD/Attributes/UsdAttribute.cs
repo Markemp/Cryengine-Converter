@@ -48,6 +48,8 @@ public class UsdAttribute<T> : UsdAttribute
             return string.Create(inv, $"{indent}{uniform}float3 {Name} = ({v.X}, {v.Y}, {v.Z})");
         if (Value is Quaternion q)
             return string.Create(inv, $"{indent}{uniform}quatf {Name} = ({q.W}, {q.X}, {q.Y}, {q.Z})");
+        if (Value is string s)
+            return $"{indent}{uniform}string {Name} = \"{s.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"";
 
         var typeName = Value switch
         {

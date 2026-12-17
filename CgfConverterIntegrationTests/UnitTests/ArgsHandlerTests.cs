@@ -157,4 +157,19 @@ public class ArgsHandlerTests
         Assert.AreEqual(1, result);
         Assert.IsEmpty(handler.Args.InputFiles);
     }
+
+    [TestMethod]
+    [DataRow("-gamedir")]
+    [DataRow("-objectdir")]
+    [DataRow("-datadir")]
+    public void ProcessArgs_GameDirOptions_SetTheDataDir(string option)
+    {
+        var model = CreateFile("crate.cgf");
+        var handler = new ArgsHandler();
+
+        var result = handler.ProcessArgs([model, option, _tempDir]);
+
+        Assert.AreEqual(0, result);
+        Assert.AreEqual(_tempDir, handler.Args.DataDir);
+    }
 }

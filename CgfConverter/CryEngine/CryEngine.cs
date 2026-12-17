@@ -551,6 +551,7 @@ public partial class CryEngine
                 ObjectDir,
                 closeAfter: true);
             MaterialUtilities.ResolveRelativeTextures(material, fullyQualifiedPath);
+            material.SourceFileName = GameRelativePath(fullyQualifiedPath, ObjectDir);
 
             Materials.Add(key, material);
             if (!MaterialFiles.Contains(key))
@@ -605,6 +606,7 @@ public partial class CryEngine
                 ObjectDir,
                 closeAfter: true);
             MaterialUtilities.ResolveRelativeTextures(materials, fullyQualifiedPath);
+            materials.SourceFileName = GameRelativePath(fullyQualifiedPath, ObjectDir);
 
             Materials.Add(key, materials);
             Log.D("Successfully loaded material file: {0}", materialFile);
@@ -1530,6 +1532,22 @@ public partial class CryEngine
         // Cache the result (even if null) to avoid repeated lookups
         _materialPathCache[materialFile] = result;
         return result;
+    }
+
+    /// <summary>
+    /// A file's path relative to the game directory (forward slashes), which is the same whether
+    /// the file is loose or inside a pack file. Absolute when there's no game directory or the
+    /// file lies outside it.
+    /// </summary>
+    internal static string GameRelativePath(string path, string? gameDir)
+    {
+        if (gameDir is null)
+            return Path.GetFullPath(path).Replace('\\', '/');
+        var root = Path.GetFullPath(gameDir);
+        var full = Path.GetFullPath(path, root);
+        var relative = Path.GetRelativePath(root, full);
+        var inside = relative != "." && !relative.StartsWith("..") && !Path.IsPathRooted(relative);
+        return (inside ? relative : full).Replace('\\', '/');
     }
 
     public bool IsIvoFile => Models.Count > 0 && (Models[0].FileSignature?.Equals("#ivo") ?? false);

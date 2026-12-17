@@ -375,6 +375,37 @@ public class MWOIntegrationTests
         Assert.AreEqual(-1, tangent.W, 1e-4);
     }
 
+    [TestMethod]
+    public void RavenCockpit_UsdMaterialsRecordTheirMtlSource()
+    {
+        // Importers rebuild materials from the .mtl, so each USD material names its source file
+        // (relative to the game directory, the same whether it's loose or in a pack file)
+        // and its submaterial (index into the .mtl, and name).
+        var cryData = ProcessCryEngineFile($@"{objectDir}\Objects\mechs\raven\cockpit_standard\raven_a_cockpit_standard.cga");
+        var usdOutput = GenerateUsdString(cryData);
+
+        var glass = usdOutput[usdOutput.IndexOf("def Material \"raven_a_cockpit_standard_mtl_glass\"")..];
+        glass = glass[..glass.IndexOf("def Shader")];
+        StringAssert.Contains(glass, "uniform string cryengine:mtl = \"Objects/mechs/raven/cockpit_standard/raven_a_cockpit_standard.mtl\"",
+            System.StringComparison.OrdinalIgnoreCase);
+        StringAssert.Contains(glass, "uniform int cryengine:submaterialIndex = 11");
+        StringAssert.Contains(glass, "uniform string cryengine:submaterialName = \"glass\"");
+    }
+
+    [TestMethod]
+    public void RavenBodyPart_DummyMaterialsHaveIndexButNoMtl()
+    {
+        // Mech parts reference the "mechDefault" library, which isn't a file: the .cdf assigns
+        // the real .mtl. The index still lets the mech importer map the slot.
+        var cryData = ProcessCryEngineFile($@"{objectDir}\Objects\mechs\raven\body\rvn_head_cockpit.cga");
+        var usdOutput = GenerateUsdString(cryData);
+
+        var window = usdOutput[usdOutput.IndexOf("def Material \"mechDefault_mtl_material3\"")..];
+        window = window[..window.IndexOf("def Shader")];
+        StringAssert.Contains(window, "uniform int cryengine:submaterialIndex = 3");
+        Assert.DoesNotContain("cryengine:mtl", window);
+    }
+
     #endregion
 
     #region .chr Skeleton and Skinning

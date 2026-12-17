@@ -27,7 +27,8 @@ public sealed class ArgsHandler
         {
             switch (inputArgs[i].ToLowerInvariant())
             {
-                // Next item in list will be the Object directory
+                // Next item in list will be the game directory
+                case "-gamedir":
                 case "-datadir":
                 case "-objectdir":
                     if (++i > inputArgs.Length)
@@ -324,7 +325,7 @@ public sealed class ArgsHandler
     public static void PrintUsage()
     {
         Console.WriteLine();
-        Console.WriteLine("cgf-converter [-usage] | [-version] | <.cgf file> [@<listfile>] [-dae] [-obj] [-glb] [-gltf] [-usd] [-notex/-png/-tif/-tga] [-excludenode <nodename>] [-excludemat <matname>] [-loglevel <LogLevel>] [-objectdir <ObjectDir>] [-anim]");
+        Console.WriteLine("cgf-converter [-usage] | [-version] | <.cgf file> [@<listfile>] [-dae] [-obj] [-glb] [-gltf] [-usd] [-notex/-png/-tif/-tga] [-excludenode <nodename>] [-excludemat <matname>] [-loglevel <LogLevel>] [-gamedir <GameDir>] [-outputdir <OutputDir>] [-anim]");
         Console.WriteLine();
         Console.WriteLine($"CryEngine Converter v{GetInformationalVersion()}");
         Console.WriteLine();
@@ -333,8 +334,10 @@ public sealed class ArgsHandler
         Console.WriteLine();
         Console.WriteLine("<.cgf file>:       The name of the .cgf, .cga, .chr, .anim, .dba or .skin file to process.");
         Console.WriteLine("@<listfile>:       A UTF-8 text file of input files to process, one per line. Blank lines and lines starting with # are ignored.");
-        Console.WriteLine("-objectdir:        (Optional but highly recommended) The name where the base Objects directory is located (i.e. where the .pak files were extracted).");
+        Console.WriteLine("-gamedir:          (Optional but highly recommended) The game's root directory, which holds the Objects directory (i.e. where the .pak files were extracted).");
         Console.WriteLine("                   Defaults to current directory. Some packfile formats may accept additional options in the form of some.pack.file?key=value&key2=value2.");
+        Console.WriteLine("                   -objectdir and -datadir are older names for it.");
+        Console.WriteLine("-outputdir:        (Optional) Where to write the output files (also -out, -outdir). Defaults to next to each input file.");
         Console.WriteLine("-mtl/mat/material:  (Optional) The material file to use.");
         Console.WriteLine();
         Console.WriteLine(" Export formats.   By default -usd is used.");
