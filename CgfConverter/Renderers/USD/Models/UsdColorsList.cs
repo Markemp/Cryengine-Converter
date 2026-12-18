@@ -22,7 +22,16 @@ public class UsdColorsList : UsdAttribute
         sb.AppendIndent(indentLevel);
 
         sb.Append($"color3f[] primvars:{Name} = [");
-        sb.AppendJoin(", ", Values.Select(v => $"({v.R / 255:F7}, {v.G / 255:F7}, {v.B / 255:F7})"));
+        sb.AppendJoin(", ", Values.Select(v => $"({v.R:F7}, {v.G:F7}, {v.B:F7})"));  // Already 0-1
+        sb.AppendLine("] (");
+        sb.AppendIndent(indentLevel + 1);
+        sb.AppendLine("interpolation = \"vertex\"");
+        sb.AppendIndent(indentLevel);
+        sb.AppendLine(")");
+        // USD keeps alpha apart from colour. SC's HardSurface shader reads a mask from it.
+        sb.AppendIndent(indentLevel);
+        sb.Append("float[] primvars:displayOpacity = [");
+        sb.AppendJoin(", ", Values.Select(v => $"{v.A:F7}"));
         sb.AppendLine("] (");
         sb.AppendIndent(indentLevel + 1);
         sb.AppendLine("interpolation = \"vertex\"");
