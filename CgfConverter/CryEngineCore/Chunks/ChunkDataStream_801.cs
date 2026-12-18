@@ -144,7 +144,7 @@ internal sealed class ChunkDataStream_801 : ChunkDataStream
                     case 3:
                         for (int i = 0; i < NumElements; i++)
                         {
-                            colors[i] = b.ReadIRGBA(0xff);
+                            colors[i] = b.ReadIRGB();
                         }
                         break;
 

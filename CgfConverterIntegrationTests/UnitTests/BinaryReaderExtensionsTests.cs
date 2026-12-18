@@ -1,4 +1,5 @@
-﻿using CgfConverterTests.TestUtilities;
+﻿using CgfConverter.Models.Structs;
+using CgfConverterTests.TestUtilities;
 using Extensions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.IO;
@@ -12,6 +13,23 @@ namespace CgfConverterTests.UnitTests;
 public class BinaryReaderExtensionsTests
 {
     private const float delta = 0.0000001f;
+
+    [TestMethod]
+    public void ReadIRGBA_ScalesBytesToZeroToOne()
+    {
+        using var reader = new BinaryReader(new MemoryStream([0xff, 0x40, 0x00, 0x80]));
+
+        Assert.AreEqual(new IRGBA(1f, 64 / 255f, 0f, 128 / 255f), reader.ReadIRGBA());
+    }
+
+    [TestMethod]
+    public void ReadIRGB_ReadsThreeBytesWithOpaqueAlpha()
+    {
+        using var reader = new BinaryReader(new MemoryStream([0xff, 0x40, 0x00, 0x99]));
+
+        Assert.AreEqual(new IRGBA(1f, 64 / 255f, 0f, 1f), reader.ReadIRGB());
+        Assert.AreEqual(3, reader.BaseStream.Position);
+    }
 
     [TestMethod]
     public void ReadQuaternion_SingleType_0001()
