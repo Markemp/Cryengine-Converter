@@ -258,4 +258,4 @@ When adding chunk support:
 - [ ] Call `base.Read(b)` first in `Read()` method
 - [ ] Handle all bytes in chunk (use `SkipBytes` for unknowns)
 - [ ] Write integration test with real asset
-- [ ] Test with `-throw` flag to surface parsing errors
+- [ ] Test with `-loglevel debug` (or a Debug build under the debugger) to surface parsing errors

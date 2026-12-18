@@ -2,16 +2,21 @@
 
 # Cryengine Converter
 
-[Cryengine Converter](https://www.github.com/Markemp/Cryengine-Converter) is a C# command-line tool that converts Cryengine game assets — `.cgf`, `.cga`, `.chr`, `.skin`, animation files — into portable 3D formats. It supports the major Cryengine variants, including traditional Cryengine games (MechWarrior Online, Crysis, Hunt: Showdown, Kingdom Come Deliverance, ArcheAge) and Star Citizen's proprietary `#ivo` binary format.
+[Cryengine Converter](https://www.github.com/Markemp/Cryengine-Converter) is a C# command-line tool that converts Cryengine game assets — `.cgf`, `.cga`, `.chr`, `.skin`, animation files — into portable 3D formats. Its USD output is what the [Cryengine Importer](https://github.com/Markemp/Cryengine-Importer) Blender add-on reads. It supports the major Cryengine variants, including traditional Cryengine games (MechWarrior Online, Crysis, Hunt: Showdown, Kingdom Come Deliverance, ArcheAge) and Star Citizen's proprietary `#ivo` binary format.
 
 ## What's new in v2
 
-- **USD is the new default output format** — Universal Scene Description (`.usda` / `.usdc`). Blender imports it natively with materials, skeletons, and animations intact.
+- **USD is the new default output format** — Universal Scene Description, written as text (`.usda`). Blender imports it natively with materials, skeletons, and animations intact.
 - **glTF and GLB** are first-class outputs alongside Collada.
 - **Star Citizen `#ivo` format support** — This app only supports the latest versions (currently 4.5+) as the game files change frequently while it's in 'alpha'.
 - **Animations** — full support for `.caf`, `.dba`, and `.cal` animation files. Multi-clip assets export as separate files for Blender's NLA editor.
 - **Texture pipeline** — DDS combine for split SC textures (`-unsplittextures`, or `-ut` for short), optional conversion to PNG/TIFF/TGA for glTF.
 - **Multiple UV layers, vertex colors, full skeletal rigs** all export correctly.
+
+### Since 2.0
+
+- **2.1**: `-version`; `@listfile` input for converting many files in one run; `-gamedir` as the clearer name for `-objectdir`; USD meshes record their game-relative material file and submaterial (`cryengine:mtl`, `cryengine:submaterialIndex`, `cryengine:submaterialName`); animation clips carry motion metadata (`cryengine:moveSpeed`, `startRotation`, …) and additive clips are baked; every `.usda` names the converter version that wrote it.
+- **2.2** (in development): `-animdb` converts only the animation databases you pick, instead of every one a character's `.chrparams` lists (some list hundreds).
 
 ## Installation
 
@@ -53,13 +58,13 @@ The installer is built with [Inno Setup](https://jrsoftware.org/isinfo.php) and 
 
 ```powershell
 # Silent, per-user, adds to PATH (recommended for CI runners)
-cgf-converter-setup-2.0.0.exe /VERYSILENT /CURRENTUSER
+cgf-converter-setup-<version>.exe /VERYSILENT /CURRENTUSER
 
 # Silent, all users (requires elevation)
-cgf-converter-setup-2.0.0.exe /VERYSILENT /ALLUSERS
+cgf-converter-setup-<version>.exe /VERYSILENT /ALLUSERS
 
 # Silent, no PATH edit (when CI manages its own PATH)
-cgf-converter-setup-2.0.0.exe /VERYSILENT /CURRENTUSER /TASKS=""
+cgf-converter-setup-<version>.exe /VERYSILENT /CURRENTUSER /TASKS=""
 
 # Silent uninstall
 & "$env:LOCALAPPDATA\Programs\Cryengine Converter\unins000.exe" /VERYSILENT
@@ -79,7 +84,7 @@ Useful additional switches:
 Inno Setup broadcasts the PATH change immediately, but the **current process** still has the old environment. In CI, this rarely matters because each step typically starts a fresh shell. If a single step needs to install and then run `cgf-converter` immediately, append the install dir to `$env:Path` manually:
 
 ```powershell
-.\cgf-converter-setup-2.0.0.exe /VERYSILENT /CURRENTUSER
+.\cgf-converter-setup-<version>.exe /VERYSILENT /CURRENTUSER
 $env:Path += ";$env:LOCALAPPDATA\Programs\Cryengine Converter"
 cgf-converter -usage
 ```
@@ -89,18 +94,18 @@ cgf-converter -usage
 You'll need a Cryengine game with the `.pak` files extracted (use [7-Zip](https://www.7-zip.org/) — right-click → "7-Zip → Extract Here"). After extracting, you'll have a directory tree with `Objects/`, `Textures/`, `Materials/` at the top — we'll call this the **data directory**.
 
 ```powershell
-PS> cgf-converter <asset-file> -objectdir <path-to-data-directory>
+PS> cgf-converter <asset-file> -gamedir <path-to-data-directory>
 ```
 
 Concrete example, converting an Adder mech body part from MechWarrior Online:
 
 ```powershell
-PS D:\depot\mwo\Objects\mechs\adder\body> cgf-converter adder_torso.cga -objectdir D:\depot\mwo
+PS D:\depot\mwo\Objects\mechs\adder\body> cgf-converter adder_torso.cga -gamedir D:\depot\mwo
 ```
 
 This produces `adder_torso.usda` next to the source file, ready to import into Blender via **File → Import → Universal Scene Description**.
 
-> **The single most important argument is `-objectdir`.** Cryengine assets reference materials and textures using paths *relative to the data directory*. Without `-objectdir`, the converter can't find them and falls back to default materials. Pass it on every conversion.
+> **The single most important argument is `-gamedir`.** Cryengine assets reference materials and textures using paths *relative to the data directory*. Without `-gamedir`, the converter can't find them and falls back to default materials. Pass it on every conversion. (`-objectdir` and `-datadir` are older names for it and still work.)
 
 ## Output formats
 
@@ -119,14 +124,21 @@ This produces `adder_torso.usda` next to the source file, ready to import into B
 ### Convert all assets in a directory
 
 ```powershell
-PS> cgf-converter *.cga -objectdir D:\depot\mwo
+PS> cgf-converter *.cga -gamedir D:\depot\mwo
 ```
 
 ### Recursive conversion across a subtree
 
 ```powershell
 PS> Get-ChildItem -Recurse -Include *.cga,*.cgf,*.chr,*.skin |
-      ForEach-Object { cgf-converter $_.FullName -objectdir D:\depot\mwo }
+      ForEach-Object { cgf-converter $_.FullName -gamedir D:\depot\mwo }
+```
+
+Starting the converter once per file is slow. It's faster to list the files in a text file, one per line, and convert them in one run with `@`:
+
+```powershell
+PS> Get-ChildItem -Recurse -Include *.cga,*.cgf | ForEach-Object FullName | Set-Content files.txt
+PS> cgf-converter @files.txt -gamedir D:\depot\mwo
 ```
 
 > **Heads up:** running this on the entire `Objects` folder of a real Cryengine game will produce tens of gigabytes of output and take an hour or more. Pick the subdirectory you actually need.
@@ -134,56 +146,84 @@ PS> Get-ChildItem -Recurse -Include *.cga,*.cgf,*.chr,*.skin |
 ### Convert a skeletal asset with animations
 
 ```powershell
-PS> cgf-converter boar.chr -anim -objectdir D:\depot\KCD2
+PS> cgf-converter boar.chr -anim -gamedir D:\depot\KCD2
 ```
 
-The `-anim` flag pulls in `.chrparams`, `.dba`, `.caf`, and `.cal` animation files. Multi-clip assets emit one USD file per animation, which can be loaded as separate actions in Blender's NLA editor.
+The `-anim` flag pulls in the `.chrparams` and the `.dba`, `.caf` and `.cal` animation files it lists. An asset with several clips also gets one `<asset>_anim_<clip>.usda` per clip, which can be loaded as separate actions in Blender's NLA editor.
+
+Big characters can list hundreds of animation databases (KCD2's `male.chr` lists 270), more than fit in memory at once, and the text output is about 27 times the size of the `.dba`. Pick the databases you want with `-animdb`, as often as you like; wildcards work:
+
+```powershell
+PS> cgf-converter male.chr -gamedir D:\depot\KCD2 -animdb Animations/humans/male/male_baker.dba -animdb "Animations/humans/male/male_combat*.dba"
+```
+
+`-animdb` implies `-anim` and replaces the `.chrparams` list, loose `.caf` entries included.
 
 ### Split textures - combining split DDS textures
 
 Many modern CryEngine games ship their DDS textures split across multiple files (`*.dds.0`, `*.dds.1`, ...). Pass `-unsplittextures` (or `-ut`) to combine them before materials are written:
 
 ```powershell
-PS> cgf-converter AEGS_Avenger.cga -ut -objectdir D:\depot\SC4.6\Data
+PS> cgf-converter AEGS_Avenger.cga -ut -gamedir D:\depot\SC4.6\Data
 ```
 
 ## Full CLI reference
 
 ```
-cgf-converter [-usage] | <.cgf file> [options]
+cgf-converter <input>... [options]
+cgf-converter -usage | -version
 
-Required-ish:
-  <input-file>          .cgf, .cga, .chr, .skin, .anim, .dba (wildcards supported)
-  -objectdir <path>     Path to the extracted game's data directory (highly recommended)
-  -mtl/-mat <file>      Override material file resolution
+CryEngine Converter v<version>
 
-Output formats:
-  -usd / -usda          USD (default)
-  -dae                  Collada
-  -gltf                 glTF (text + .bin)
-  -glb                  glTF binary, single file with embedded textures
-  -obj                  Wavefront (deprecated, not supported)
+Input
+  <input>              .cgf .cga .chr .skin .anim .soc .caf .dba file(s), or leveldata.xml (terrain).
+                       Wildcards are allowed, e.g. *.cga. Repeat for more files.
+  @<listfile>          A UTF-8 text file of inputs, one per line. Blank lines and lines starting with # are ignored.
+  -infile <input>      Same as a bare <input> (also -inputfile).
+  -gamedir <dir>       The game's root folder, where the .pak files were extracted (it holds Objects/, Textures/...).
+                       Highly recommended: materials and textures are found relative to it. Defaults to the current
+                       folder. Repeatable. Older names: -objectdir, -datadir. Pack files may take options in the
+                       form some.pack.file?key=value&key2=value2.
+  -mtl <file>          Use this material file (or a comma-separated list) instead of the one the model names
+                       (also -mat, -material).
 
-Texture options:
-  -notex                Don't include textures in output
-  -ut / -unsplittextures Combine split SC DDS files
-  -png / -tif / -tga    Reference converted texture format (glTF text only)
-  -embedtextures        Embed textures into glTF text output
+Output
+  -usd                 USD text (.usda), the default; Blender imports it natively (also -usda).
+  -gltf                glTF: a .gltf and .bin pair.
+  -glb                 Binary glTF, textures embedded (expect large files).
+  -dae                 Collada (also -collada).
+  -obj                 Wavefront (not supported; also -object, -wavefront).
+  -outputdir <dir>     Write output here instead of next to each input (also -out, -outdir).
+  -pp                  Recreate each input's folder path under the output folder (also -preservepath).
+  -noconflict          Append _out to output file names (also -noconflicts).
 
-Filtering:
-  -en / -excludenode <regex>     Exclude matching nodes
-  -em / -excludemat <regex>      Exclude meshes with matching materials
-  -es / -excludeshader <regex>   Exclude meshes by shader name
+Textures
+  -notex               Leave textures out of the output.
+  -ut                  Combine split DDS textures (*.dds.0, *.dds.1, ...) with DDS Unsplitter first
+                       (also -unsplittextures).
+  -png | -tif | -tga   Reference existing .png/.tif/.tga files instead of .dds (Collada, glTF text);
+                       -tiff works too.
+  -embedtextures       Embed textures in glTF text output. GLB always embeds them as PNG.
 
-Animation:
-  -anim / -animations   Include .caf/.dba/.cal animation data
+Filtering (regular expressions, case-insensitive; each repeatable)
+  -en <regex>          Skip nodes whose names match (also -excludenode).
+  -em <regex>          Skip meshes whose material names match (also -excludemat).
+  -es <regex>          Skip meshes whose material uses a matching shader (also -excludeshader).
 
-Other:
-  -out / -outdir <path> Write output to this directory (default: next to the source file)
-  -noconflict           Append _out to output filenames
-  -pp / -preservepath   Preserve directory hierarchy in output
-  -mt / -maxthreads <n> Limit thread count (0 = all cores)
-  -loglevel <level>     verbose | debug | info | warn | error | critical | none
+Animation
+  -anim                Include animations: the .chrparams, and the .dba, .caf and .cal files it lists
+                       (also -animations). A model with several clips also gets one <model>_anim_<clip>.usda per clip.
+  -animdb <.dba>       Load only this animation database instead of everything the .chrparams lists (game-relative
+                       or absolute). Repeatable; wildcards allowed, e.g. "Animations/humans/male/male_combat*.dba".
+                       Implies -anim.
+
+Other
+  -mt <n>              Convert up to n files at once; 0 (the default) uses every core (also -maxthreads).
+  -loglevel <level>    verbose, debug, info, warning, error, critical or none.
+  -sl                  Split terrain into its layers (glTF terrain only; also -splitlayer, -splitlayers).
+  -smooth, -group      Smooth faces; group meshes into one model (Wavefront only).
+  -usage               Print this text.
+  -version             Print the converter's version and exit (also --version).
 ```
 
 Run `cgf-converter -usage` for the always-current list.
