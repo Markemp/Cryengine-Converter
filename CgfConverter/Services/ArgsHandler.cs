@@ -31,7 +31,7 @@ public sealed class ArgsHandler
                 case "-gamedir":
                 case "-datadir":
                 case "-objectdir":
-                    if (++i > inputArgs.Length)
+                    if (++i >= inputArgs.Length)
                     {
                         PrintUsage();
                         return 1;
@@ -43,7 +43,7 @@ public sealed class ArgsHandler
                 case "-out":
                 case "-outdir":
                 case "-outputdir":
-                    if (++i > inputArgs.Length)
+                    if (++i >= inputArgs.Length)
                     {
                         PrintUsage();
                         return 1;
@@ -56,7 +56,7 @@ public sealed class ArgsHandler
                     break;
                 case "-mt":
                 case "-maxthreads":
-                    if (++i > inputArgs.Length)
+                    if (++i >= inputArgs.Length)
                     {
                         PrintUsage();
                         return 1;
@@ -76,7 +76,7 @@ public sealed class ArgsHandler
                     Args.SplitLayers = true;
                     break;
                 case "-loglevel":
-                    if (++i > inputArgs.Length)
+                    if (++i >= inputArgs.Length)
                     {
                         PrintUsage();
                         return 1;
@@ -142,7 +142,7 @@ public sealed class ArgsHandler
                     break;
                 case "-en":
                 case "-excludenode":
-                    if (++i > inputArgs.Length)
+                    if (++i >= inputArgs.Length)
                     {
                         PrintUsage();
                         return 1;
@@ -151,7 +151,7 @@ public sealed class ArgsHandler
                     break;
                 case "-em":
                 case "-excludemat":
-                    if (++i > inputArgs.Length)
+                    if (++i >= inputArgs.Length)
                     {
                         PrintUsage();
                         return 1;
@@ -160,7 +160,7 @@ public sealed class ArgsHandler
                     break;
                 case "-es":
                 case "-excludeshader":
-                    if (++i > inputArgs.Length)
+                    if (++i >= inputArgs.Length)
                     {
                         PrintUsage();
                         return 1;
@@ -173,7 +173,7 @@ public sealed class ArgsHandler
                 case "-mtl":
                 case "-mat":
                 case "-material":
-                    if (++i > inputArgs.Length)
+                    if (++i >= inputArgs.Length)
                     {
                         PrintUsage();
                         return 1;
@@ -182,7 +182,7 @@ public sealed class ArgsHandler
                     break;
                 case "-infile":
                 case "-inputfile":
-                    if (++i > inputArgs.Length)
+                    if (++i >= inputArgs.Length)
                     {
                         PrintUsage();
                         return 1;
