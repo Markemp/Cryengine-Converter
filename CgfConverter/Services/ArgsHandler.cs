@@ -390,7 +390,8 @@ public sealed class ArgsHandler
         Console.WriteLine("  Animation Options.");
         Console.WriteLine("-anim/-animations: Include animations in the conversion output.");
         Console.WriteLine("                   Loads .chrparams, .dba, .caf, and .cal animation files.");
-        Console.WriteLine("-animdb <.dba>:    Load only this animation database (game-relative or absolute; repeatable),");
+        Console.WriteLine("-animdb <.dba>:    Load only this animation database (game-relative or absolute; repeatable;");
+        Console.WriteLine("                   wildcards allowed, e.g. \"Animations/humans/male/male_combat*.dba\"),");
         Console.WriteLine("                   instead of everything the .chrparams lists. Implies -anim.");
         Console.WriteLine();
         Console.WriteLine("-loglevel:         Set the output log level (verbose, debug, info, warn, error, critical, none)");

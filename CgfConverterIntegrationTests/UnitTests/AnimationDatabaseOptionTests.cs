@@ -56,4 +56,29 @@ public class AnimationDatabaseOptionTests
 
         CollectionAssert.Contains(files.Requested, "anims/listed.dba");
     }
+
+    [TestMethod]
+    public void ChosenDatabase_CanBeAWildcard()
+    {
+        var gameDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        Directory.CreateDirectory(Path.Combine(gameDir, "anims"));
+        foreach (var name in new[] { "male_baker.dba", "male_combat.dba", "female_baker.dba" })
+            File.WriteAllBytes(Path.Combine(gameDir, "anims", name), []);
+        try
+        {
+            var files = new RecordingFileSystem();
+            var ce = new CryEngine("chars/model.chr", files, new CryEngineOptions(
+                ObjectDir: gameDir, IncludeAnimations: true, AnimationDatabases: ["anims/male_*.dba"]));
+
+            ce.CreateAnimations();
+
+            var loaded = files.Requested.Select(Path.GetFileName).OrderBy(n => n).ToList();
+            CollectionAssert.AreEqual(new[] { "male_baker.dba", "male_combat.dba" }, loaded,
+                string.Join(", ", files.Requested));
+        }
+        finally
+        {
+            Directory.Delete(gameDir, true);
+        }
+    }
 }
