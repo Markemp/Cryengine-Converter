@@ -4,7 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Cryengine Converter is a C# tool that converts Cryengine game assets (.cgf, .cga, .chr, .skin) into portable 3D formats (Collada .dae, glTF .gltf/.glb). It supports multiple Cryengine variants including traditional Cryengine games (MWO, Crysis) and Star Citizen's proprietary #ivo format.
+Cryengine Converter (`cgf-converter`) is a C# (.NET 10) tool that converts Cryengine game assets (.cgf, .cga, .chr, .skin, .caf, .dba) into portable 3D formats: USD text (`.usda`, the default), glTF/GLB, Collada and (unsupported) Wavefront. It supports traditional Cryengine games (MWO, Crysis, KCD/KCD2, Hunt, ArcheAge) and Star Citizen's proprietary #ivo format.
+
+Its main consumer is the **Cryengine Importer** Blender add-on (sibling repo `C:\Users\Geoff\Source\Repos\Cryengine Importer`, GitHub `Markemp/Cryengine-Importer`), by the same author. The add-on runs the converter itself and depends on details of the USD output; see *Importer contract* below before changing them.
+
+## Working in this repo
+
+- **Branches:** work for the next release goes into `release/2.2` (version 2.2.0 already set). Branch `feature/*` off it and PR back into it. 2.2.0 is released together with the importer's 4.0; don't propose interim releases. `master` holds released code.
+- **Test first**: write the failing unit test, then the minimum code. Keep code minimal.
+- Ask Geoff before design decisions (offer options with a recommendation), pushing, opening or merging PRs, and version bumps. Tested commits on a feature branch don't need asking.
+- Run git as `git -C <repo>`.
+- **Data:** extracted games live in `D:\depot\` (`MWO`, `KCD2`, `SC…`). Converted outputs there are disposable; never modify the source game files.
+- **Memory:** a conversion builds every animation clip in memory before writing any. Converting all of a big character's databases at once (KCD2 `male.chr`, 270 `.dba`) got the process killed; use `-animdb` and convert narrowly.
 
 ## Shell Usage
 
@@ -40,11 +51,11 @@ Creates a self-contained executable at `cgf-converter\bin\Release\net10.0\win-x6
 # From the cgf-converter project directory
 dotnet run -- <cgf-file> [options]
 
-# Example: Convert to Collada
-dotnet run -- "C:\GameAssets\ship.cga" -objectdir "C:\GameAssets\Objects"
+# Example: Convert to USD (the default)
+dotnet run -- "C:\GameAssets\ship.cga" -gamedir "C:\GameAssets"
 
 # Example: Convert to glTF
-dotnet run -- ship.cgf -gltf -objectdir "C:\GameAssets\Objects"
+dotnet run -- ship.cgf -gltf -gamedir "C:\GameAssets"
 ```
 
 ### Build the Windows Installer
@@ -91,7 +102,7 @@ Creates a new GitHub Release at the tag, uploads installer + raw exe + PDBs. The
 
 **Manual dispatch (pre-releases / re-runs):**
 - Go to Actions → "Release" → "Run workflow"
-- Pick the branch (e.g. `release/v2.0`)
+- Pick the branch (e.g. `release/2.2`)
 - Provide the existing GitHub Release tag (e.g. `v2.0.0`)
 - Workflow builds from HEAD of that branch and **clobbers** assets onto the existing Release entry
 
@@ -103,14 +114,14 @@ The pre-release flag on the GitHub Release entry is preserved across dispatch ru
 
 **Commit SHA in builds:** the workflow passes `/p:SourceRevisionId=$GITHUB_SHA` to `dotnet publish`, which stamps the SHA into the assembly's `InformationalVersion`. `cgf-converter -usage` reads this attribute, so CI builds print `v2.0.0+a3f72b1c...` — every reported bug pins to an exact commit. Local builds without a SHA print just `v2.0.0`.
 
-**Code signing:** placeholder commented in the workflow. When a code signing cert is available (SignPath OSS, MS Trusted Signing, or purchased OV/EV), uncomment the `signtool sign` steps and add the cert thumbprint to GitHub repository secrets as `CERT_THUMBPRINT`. Always include `/tr <timestamp-url>` so signatures survive cert expiry.
+**Code signing:** the exe and the installer are signed through SignPath (Foundation OSS certificate). The job runs in the `production-signing` GitHub environment, which needs a reviewer's approval, and each SignPath request needs another approval in SignPath's UI (two per release: exe, then installer), so the job has a 12 h timeout. See the comments in `release.yml`.
 
 ## Versioning
 
 The application version is managed in `Directory.Build.props` at the repo root. This single file sets the version for all projects in the solution.
 
 When making changes, consider whether a version bump is appropriate:
-- **Release branches** (e.g., `release/v2.0`): Do not increment the version. The target version is already set for the release.
+- **Release branches** (e.g., `release/2.2`): Do not increment the version. The target version is already set for the release.
 - **Bugfixes or features on master**: Ask the user if a version bump is needed before changing `Directory.Build.props`.
 
 ## Solution Structure
@@ -122,11 +133,11 @@ When making changes, consider whether a version bump is appropriate:
 - **CgfConverterTestingConsole** - Claude's data inspection console (see `cryengine-inspect` skill). Claude owns this project and can freely modify `Program.cs` to inspect CryEngine data. No tests required — it's a debugging tool, not production code.
 
 ### Key Dependencies
-- .NET 9.0 target framework
-- ImageSharp (texture processing)
-- BCnEncoder.Net (DDS texture compression)
+- .NET 10 (`TargetFramework` set once in `Directory.Build.props`)
+- BCnEncoder.Net (DDS decoding/encoding for texture conversion)
+- DDSUnsplitter 1.2.0 (combines split `.dds.N` textures for `-ut`; same author)
 - Newtonsoft.Json (glTF serialization)
-- XmlSerializer.Generator (Collada performance optimization)
+- Microsoft.XmlSerializer.Generator (Collada performance optimization)
 
 ### External Tools
 - **OpenUSD CLI tools** at `D:\USD\install\bin` (on PATH): `usdcat`, `usdtree`, `sdffilter`, `sdfdump`. See `usd-inspect` skill for usage reference.
@@ -144,7 +155,7 @@ CryEngine.ProcessCryengineFiles() - Build node hierarchy, load materials, create
   ↓
 IRenderer.Render() - Serialize to output format
   ↓
-Output File (.dae/.gltf/.glb/.usd)
+Output File (.usda/.gltf/.glb/.dae)
 ```
 
 ### Core Components
@@ -156,14 +167,14 @@ Output File (.dae/.gltf/.glb/.usd)
 **Chunk System**: ~50+ chunk types implementing versioned polymorphism. Each chunk type has version-specific implementations (e.g., `ChunkMesh_800`, `ChunkMesh_801`). The factory pattern uses reflection to instantiate chunks based on type and version: `Chunk.New<T>(version)`.
 
 **Renderers**: Implement `IRenderer` interface for pluggable output formats:
-- `ColladaModelRenderer` - Default, fully featured (.dae)
-- `GltfModelRenderer` - Modern format (.gltf/.glb)
-- `UsdRenderer` - Experimental USD export (.usd/.usda/.usdc)
+- `UsdRenderer` - Default (.usda text; there is no binary .usdc writer)
+- `GltfModelRenderer` - glTF (.gltf/.glb); `GltfTerrainRenderer` for leveldata.xml terrain
+- `ColladaModelRenderer` - Collada (.dae)
 - `WavefrontModelRenderer` - Deprecated, not supported (.obj)
 
 **Material System**: Loads Cryengine .mtl files (text XML or binary CryXmlB format). Supports hierarchical submaterials, texture maps, and material layers. Resolution cascade: explicit paths → ChunkMtlName references → default materials.
 
-**PackFileSystem**: File system abstraction supporting direct filesystem access (`RealFileSystem`) and .pak archives (`WiiuStreamPackFileSystem`, `CascadedPackFileSystem`).
+**PackFileSystem**: File system abstraction (`IPackFileSystem`): direct filesystem access (`RealFileSystem`), WiiU stream packs (`WiiuStreamPackFileSystem`) and a cascade of several (`CascadedPackFileSystem`). There is no Cryengine `.pak` (zip) reader yet; everything assumes an extracted game. Reading `.pak`s directly is the long-term goal (see `TODO`), so keep paths written into output game-relative, never absolute.
 
 ### Key Data Structures
 
@@ -215,7 +226,7 @@ public void MWO_YourAsset_USD()
 Helper methods available: `RenderToUsd()`, `RenderToCollada()`, `RenderToGltf()`
 
 ### Material File Resolution
-The `-objectdir` argument is critical for correct material loading. Without it, materials may not be found and defaults will be generated. The resolver caches paths and tries multiple locations (as-provided, same directory, ObjectDir).
+The `-gamedir` argument (older names `-objectdir`, `-datadir`; the property is still `ObjectDir`/`DataDir`) is critical for correct material loading. Without it, materials may not be found and defaults will be generated. The resolver caches paths and tries multiple locations (as-provided, same directory, ObjectDir).
 
 ## Namespace Organization
 
@@ -229,7 +240,8 @@ The `-objectdir` argument is critical for correct material loading. Without it, 
 
 ## Critical Files
 
-- `cgf-converter/cgf-converter.cs` - CLI entry point and argument parsing
+- `cgf-converter/cgf-converter.cs` - CLI entry point
+- `CgfConverter/Services/ArgsHandler.cs` - argument parsing and the `-usage` text (keep the README's CLI reference in step with it)
 - `CgfConverter/CryEngine/CryEngine.cs` - Main conversion orchestration
 - `CgfConverter/CryEngineCore/Model.cs` - File reading and chunk parsing
 - `CgfConverter/CryEngineCore/Chunks/Chunk.cs` - Chunk factory and base class
@@ -257,7 +269,7 @@ The `-objectdir` argument is critical for correct material loading. Without it, 
 
 ### Debugging Chunk Reading Issues
 1. Use `CgfConverterTestingConsole` project for focused debugging
-2. Enable `-throw` argument to surface exceptions in debugger
+2. Run a Debug build (single-threaded) under the debugger, or `-loglevel debug`
 3. Check `Model.ChunkMap` to see what chunks were parsed
 4. Verify chunk version matches expected format
 
@@ -295,6 +307,8 @@ Renderers use partial classes for organization, following the GltfRenderer prece
 **DBA Files** (Animation Databases):
 - Container format holding multiple animations
 - Referenced via `.chrparams` file's `$TracksDatabase` entry (supports wildcards like `*.dba`)
+- `-animdb <path>` (repeatable, wildcards allowed) replaces the `.chrparams` list with the chosen databases; both go through `LoadDbaFromEntry`. Wildcards are expanded on disk under the game dir (`ExpandDbaWildcard`), not through `IPackFileSystem`.
+- KCD2's big combat databases log `ChunkController_905` endianness warnings; the clips still convert.
 - Parsed by `ChunkController_905` with two storage modes:
   - **Standard mode**: Positive offsets relative to start of track data
   - **In-place streaming mode**: Negative offsets relative to end of track data (detected by `keyTimeOffsets[0] < 0`)
@@ -325,6 +339,26 @@ Renderers use partial classes for organization, following the GltfRenderer prece
 - `CgfConverter/CryEngineCore/Chunks/ChunkController_905.cs`: DBA parsing (both storage modes)
 - `CgfConverter/CryEngineCore/Chunks/ChunkController_829.cs`: CAF parsing
 - `CgfConverter/Renderers/USD/UsdRenderer.Animation.cs`: USD export with additive conversion
+
+### Animation output
+
+- A model with more than one clip gets one `<model>_anim_<clip>.usda` per clip, next to it or in `-outputdir`; with a single clip, nothing extra is written (it stays in the model's file).
+- Text USD is about 27× the size of its `.dba`. A binary `.usdc` (Crate) writer was measured: 2.5× smaller and much faster to parse, but only ~25% faster to import into Blender, so not worth writing yet.
+
+## Importer contract
+
+The Blender add-on depends on these; change both repos together.
+
+- **Version stamp:** the USD header's `doc = "Generated by CgfConverter X.Y.Z"`. The add-on reconverts files older than its minimum (2.1.2), and character animations need 2.2.0 (`-animdb`). `-version` prints the version.
+- **Arguments it passes:** `<file> -usd -gamedir <dir> [-ut]`, `@listfile` for batches, and `-animdb <db>` per chosen database.
+- **Material metadata on meshes:** `cryengine:mtl` (game-relative `.mtl` path), `cryengine:submaterialIndex`, `cryengine:submaterialName`.
+- **Animation metadata on clips:** `cryengine:additive`, `startRotation`, `startPosition`, `endPosition`, `endRotation`, `moveSpeed`, `turnSpeed`, `assetTurn`, `distance`, `slope`. Skeletons stay game-faithful; the add-on does any Blender-specific retargeting itself.
+- **Clip file names** as above.
+
+## Known issues
+
+- `rivercity_blocks_plateauzone_03_lot_b.cgf` (MWO) crashes with a UTF-8 "output char buffer is too small" error.
+- The `-objectdir` → `-gamedir` rename is only on the command line so far; the code still says `ObjectDir`/`DataDir`. Finishing it is held until the pak work, done together with the add-on.
 
 ## Active Development Notes
 
