@@ -128,7 +128,7 @@ public class Program
         var data = new CryEngine(
             inputFile,
             _args.PackFileSystem,
-            new CryEngineOptions(_args.MaterialFile, _args.DataDir, _args.IncludeAnimations));
+            new CryEngineOptions(_args.MaterialFile, _args.DataDir, _args.IncludeAnimations, _args.AnimationDatabases));
 
         data.ProcessCryengineFiles();
 
