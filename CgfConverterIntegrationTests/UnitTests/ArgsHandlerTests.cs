@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using CgfConverter;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -184,5 +184,36 @@ public class ArgsHandlerTests
         Assert.AreEqual(0, result);
         Assert.IsTrue(handler.Args.IncludeAnimations);
         CollectionAssert.AreEqual(new[] { "a/one.dba", "b/two.dba" }, handler.Args.AnimationDatabases);
+    }
+
+    [TestMethod]
+    [DataRow("-gamedir")]
+    [DataRow("-outputdir")]
+    [DataRow("-maxthreads")]
+    [DataRow("-loglevel")]
+    [DataRow("-excludenode")]
+    [DataRow("-excludemat")]
+    [DataRow("-excludeshader")]
+    [DataRow("-mtl")]
+    [DataRow("-infile")]
+    [DataRow("-animdb")]
+    public void ProcessArgs_OptionMissingItsValue_PrintsUsageAndReturnsOne(string option)
+    {
+        var input = CreateFile("model.cgf");
+        var originalOut = Console.Out;
+        using var writer = new StringWriter();
+        Console.SetOut(writer);
+        int result;
+        try
+        {
+            result = new ArgsHandler().ProcessArgs([input, option]);
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+        }
+
+        Assert.AreEqual(1, result);
+        StringAssert.Contains(writer.ToString(), "-usage");
     }
 }
