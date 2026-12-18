@@ -82,6 +82,12 @@ public partial class UsdRenderer
 
         textures ??= effectiveMat.Textures;
 
+        // HardSurface draws on every layer and on their blend and detail maps, which the USD
+        // doesn't carry: combine them all so an importer that rebuilds the layers can read them.
+        if (_args.UnsplitTextures)
+            foreach (var file in LayerTextures(submat))
+                CombineTextureFile(ResolveTextureFile(file, _args.PackFileSystem, DataDirs()));
+
         // Look up shader definition and generate rules
         ShaderDefinition? shaderDef = null;
         List<MaterialRule> materialRules = [];
@@ -290,6 +296,36 @@ public partial class UsdRenderer
         }
     }
 
+    /// <summary>The texture files of every layer of a layered (MatLayers) material, whatever their map.</summary>
+    public static IEnumerable<string> LayerTextures(Material material) =>
+        material.MatLayers is null
+            ? []
+            : (material.SubMaterials ?? []).Where(m => m is not null)
+                .SelectMany(m => m.Textures ?? []).Select(t => t.File).OfType<string>().Where(f => f.Length > 0);
+
+    private List<string> DataDirs() =>
+        string.IsNullOrEmpty(_args.DataDir) ? [] : [_args.DataDir];
+
+    private void CombineTextureFile(string textureFile)
+    {
+        try
+        {
+            var fileInfo = new FileInfo(textureFile);
+            long sizeBefore = fileInfo.Exists ? fileInfo.Length : -1;
+            Log.D($"Combining texture file {textureFile} (exists={fileInfo.Exists}, size={sizeBefore})");
+
+            string result = CombineTexture(textureFile);
+
+            fileInfo.Refresh();
+            long sizeAfter = fileInfo.Exists ? fileInfo.Length : -1;
+            Log.D($"Combine returned: {result} (size before={sizeBefore}, after={sizeAfter}, changed={sizeBefore != sizeAfter})");
+        }
+        catch (Exception ex)
+        {
+            Log.W($"Error combining texture {textureFile}: {ex.Message}");
+        }
+    }
+
     private UsdShader? CreateUsdImageTextureShader(Texture texture, string matName)
     {
         if (string.IsNullOrEmpty(texture.File))
@@ -298,32 +334,10 @@ public partial class UsdRenderer
             return null;
         }
 
-        // Filter out null/empty data directories
-        var dataDirs = new List<string>();
-        if (!string.IsNullOrEmpty(_args.DataDir))
-            dataDirs.Add(_args.DataDir);
-
-        var textureFile = ResolveTextureFile(texture.File, _args.PackFileSystem, dataDirs);
+        var textureFile = ResolveTextureFile(texture.File, _args.PackFileSystem, DataDirs());
 
         if (_args.UnsplitTextures)
-        {
-            try
-            {
-                var fileInfo = new FileInfo(textureFile);
-                long sizeBefore = fileInfo.Exists ? fileInfo.Length : -1;
-                Log.D($"Combining texture file {textureFile} (exists={fileInfo.Exists}, size={sizeBefore})");
-
-                string result = CombineTexture(textureFile);
-
-                fileInfo.Refresh();
-                long sizeAfter = fileInfo.Exists ? fileInfo.Length : -1;
-                Log.D($"Combine returned: {result} (size before={sizeBefore}, after={sizeAfter}, changed={sizeBefore != sizeAfter})");
-            }
-            catch (Exception ex)
-            {
-                Log.W($"Error combining texture {textureFile}: {ex.Message}");
-            }
-        }
+            CombineTextureFile(textureFile);
 
         if (File.Exists(textureFile) == false)
         {
