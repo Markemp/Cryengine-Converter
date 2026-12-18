@@ -358,7 +358,6 @@ The Blender add-on depends on these; change both repos together.
 ## Known issues
 
 - `rivercity_blocks_plateauzone_03_lot_b.cgf` (MWO) crashes with a UTF-8 "output char buffer is too small" error.
-- In `ArgsHandler`, options that take a value check `++i > inputArgs.Length` (only `-animdb` uses `>=`), so a value-taking option given last throws instead of printing the usage.
 - The `-objectdir` → `-gamedir` rename is only on the command line so far; the code still says `ObjectDir`/`DataDir`. Finishing it is held until the pak work, done together with the add-on.
 
 ## Active Development Notes
