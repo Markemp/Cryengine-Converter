@@ -172,4 +172,17 @@ public class ArgsHandlerTests
         Assert.AreEqual(0, result);
         Assert.AreEqual(_tempDir, handler.Args.DataDir);
     }
+
+    [TestMethod]
+    public void ProcessArgs_AnimDb_CollectsDatabasesAndTurnsOnAnimations()
+    {
+        var model = CreateFile("model.chr");
+        var handler = new ArgsHandler();
+
+        var result = handler.ProcessArgs([model, "-animdb", "a/one.dba", "-animdb", "b/two.dba"]);
+
+        Assert.AreEqual(0, result);
+        Assert.IsTrue(handler.Args.IncludeAnimations);
+        CollectionAssert.AreEqual(new[] { "a/one.dba", "b/two.dba" }, handler.Args.AnimationDatabases);
+    }
 }

@@ -58,6 +58,7 @@ public partial class CryEngine
     }
 
     private readonly bool _includeAnimations;
+    private readonly IReadOnlyList<string> _animationDatabases;
 
     public CryEngine(string filename, IPackFileSystem packFileSystem,
         CryEngineOptions? options = null, TaggedLogger? parentLogger = null)
@@ -68,6 +69,7 @@ public partial class CryEngine
         MaterialFiles = string.IsNullOrEmpty(options?.MaterialFiles) ? [] : options.MaterialFiles.Split(',').ToList();
         ObjectDir = options?.ObjectDir;
         _includeAnimations = options?.IncludeAnimations ?? false;
+        _animationDatabases = options?.AnimationDatabases ?? [];
     }
 
     public void ProcessCryengineFiles()
@@ -687,8 +689,16 @@ public partial class CryEngine
         return materials;
     }
 
-    private void CreateAnimations()
+    internal void CreateAnimations()
     {
+        // Chosen databases replace the .chrparams list: KCD2's male lists 269, too many to hold at once
+        if (_animationDatabases.Count > 0)
+        {
+            foreach (var database in _animationDatabases)
+                LoadDbaFromEntry(database);
+            return;
+        }
+
         var modelDir = Path.GetDirectoryName(InputFile);
 
         // Try chrparams first (XML format used by MWO, Star Citizen, etc.)
