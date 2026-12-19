@@ -10,8 +10,7 @@ namespace CgfConverter.CryEngineCore;
 
 public abstract class Chunk : IBinaryChunk
 {
-    protected static Random rnd = new();
-    protected static HashSet<int> alreadyPickedRandoms = new();
+    private static int _lastChunkId;
 
     private readonly static Dictionary<Type, Dictionary<uint, Func<Chunk>?>> _chunkFactoryCache = new() { };
 
@@ -200,18 +199,6 @@ public abstract class Chunk : IBinaryChunk
 
     public override string ToString() => $@"Chunk Type: {ChunkType}, Ver: {Version:X}, Offset: {Offset:X}, ID: {ID:X}, Size: {Size}";
 
-    public static int GetNextRandom()
-    {
-        bool available = false;
-        int rand = 0;
-        while (!available) {
-            rand = rnd.Next(100000);
-            if (!alreadyPickedRandoms.Contains(rand))
-            {
-                alreadyPickedRandoms.Add(rand);
-                available = true;
-            }
-        }
-        return rand;
-    }
+    /// <summary>A unique ID for a chunk whose format has none (0x900). Thread-safe: models convert in parallel.</summary>
+    public static int NextChunkId() => System.Threading.Interlocked.Increment(ref _lastChunkId);
 }
