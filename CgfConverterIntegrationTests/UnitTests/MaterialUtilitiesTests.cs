@@ -1,3 +1,4 @@
+using System.Linq;
 using CgfConverter.Models.Materials;
 using CgfConverter.Utils;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -19,6 +20,29 @@ public class MaterialUtilitiesTests
 
     // Separators don't matter: ResolveTextureFile normalizes them.
     private static void AssertPath(string expected, string? actual) => Assert.AreEqual(expected, actual?.Replace('\\', '/'));
+
+    // MWO's forestcolony_colbuilda.mtl has an empty <MaterialRef /> among its submaterials; one that
+    // names a missing file is no better. Either must keep its slot, not lose the whole .mtl.
+    [TestMethod]
+    public void FromStream_EmptyOrMissingMaterialRef_KeepsItsSlotAndTheOtherSubmaterials()
+    {
+        const string mtl = """
+            <Material MtlFlags="524544">
+             <SubMaterials>
+              <Material Name="metal" Shader="Illum" Diffuse="1,1,1"/>
+              <MaterialRef />
+              <MaterialRef Name="objects/gone/missing" />
+              <Material Name="window" Shader="Illum" Diffuse="1,1,1"/>
+             </SubMaterials>
+            </Material>
+            """;
+        using var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(mtl));
+
+        var material = MaterialUtilities.FromStream(stream, "colbuild", System.IO.Path.GetTempPath());
+
+        var names = material.SubMaterials!.Select(m => m.Name).ToArray();
+        CollectionAssert.AreEqual(new[] { "metal", "material1", "material2", "window" }, names);
+    }
 
     [TestMethod]
     [DataRow("./m_head_henry_diff.tif", "m_head_henry_diff.tif")]

@@ -76,14 +76,9 @@ public static class MaterialUtilities
                 var mat = materialsBase[i];
                 if (mat is MaterialRef)
                 {
-                    // read the material from the reference.
-                    var matfile = Path.ChangeExtension(mat.Name!, ".mtl");
-                    var matfileName = Path.GetFileNameWithoutExtension(matfile);
-                    if (objectDir is not null)
-                        matfile = Path.Combine(objectDir, matfile);
-                    var refMat = CryXmlSerializer.Deserialize<Material>(new FileStream(matfile, FileMode.Open, FileAccess.Read), closeAfter);
-                    refMat.Name = matfileName;
-                    fullMats.Add(refMat);
+                    // read the material from the reference. An empty or broken one keeps its slot,
+                    // so the submaterials after it keep their indices (MWO's forestcolony_colbuilda).
+                    fullMats.Add(ReadMaterialRef(mat.Name, objectDir) ?? CreateDefaultMaterial($"material{i}"));
                 }
                 else
                 {
@@ -137,6 +132,26 @@ public static class MaterialUtilities
         {
             if (closeAfter)
                 stream.Close();
+        }
+    }
+
+    private static Material? ReadMaterialRef(string? name, string? objectDir)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return null;
+        var matfile = Path.ChangeExtension(name, ".mtl");
+        var path = objectDir is null ? matfile : Path.Combine(objectDir, matfile);
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read);
+            var refMat = CryXmlSerializer.Deserialize<Material>(stream, false);
+            refMat.Name = Path.GetFileNameWithoutExtension(matfile);
+            return refMat;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.W("Material reference {0} not found: {1}", name, ex.Message);
+            return null;
         }
     }
 
