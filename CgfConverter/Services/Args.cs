@@ -66,7 +66,7 @@ public sealed class Args
     public List<string> ExcludeShaderNames { get; internal set; } = [];
     /// <summary>Include animations in the conversion output</summary>
     public bool IncludeAnimations { get; internal set; }
-    /// <summary>-animdb: load only these animation databases, instead of everything the .chrparams lists</summary>
+    /// <summary>-animdb: load only these animation databases (.dba) or loose clips (.caf), instead of everything the .chrparams lists</summary>
     public List<string> AnimationDatabases { get; internal set; } = [];
     /// <summary>-version was passed: the version was printed and the program should exit successfully</summary>
     public bool VersionRequested { get; internal set; }
