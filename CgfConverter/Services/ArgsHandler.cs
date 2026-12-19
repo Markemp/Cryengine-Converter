@@ -383,8 +383,9 @@ public sealed class ArgsHandler
         Console.WriteLine("Animation");
         Console.WriteLine("  -anim                Include animations: the .chrparams, and the .dba, .caf and .cal files it lists");
         Console.WriteLine("                       (also -animations). A model with several clips also gets one <model>_anim_<clip>.usda per clip.");
-        Console.WriteLine("  -animdb <.dba>       Load only this animation database instead of everything the .chrparams lists (game-relative");
-        Console.WriteLine("                       or absolute). Repeatable; wildcards allowed, e.g. \"Animations/humans/male/male_combat*.dba\".");
+        Console.WriteLine("  -animdb <.dba|.caf>  Load only this animation database, or loose clip, instead of everything the .chrparams lists");
+        Console.WriteLine("                       (game-relative or absolute). Repeatable; wildcards allowed, e.g.");
+        Console.WriteLine("                       \"Animations/humans/male/male_combat*.dba\" or \"Animations/humans/male/cinematics/<cutscene>/*.caf\".");
         Console.WriteLine("                       Implies -anim.");
         Console.WriteLine();
         Console.WriteLine("Other");

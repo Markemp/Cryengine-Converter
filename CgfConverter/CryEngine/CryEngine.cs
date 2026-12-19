@@ -691,11 +691,20 @@ public partial class CryEngine
 
     internal void CreateAnimations()
     {
-        // Chosen databases replace the .chrparams list: KCD2's male lists 269, too many to hold at once
+        // Chosen databases replace the .chrparams list: KCD2's male lists 269, too many to hold at once.
+        // A chosen .caf (or .caf wildcard) is a loose clip, which a .chrparams can take by folder.
         if (_animationDatabases.Count > 0)
         {
             foreach (var database in _animationDatabases)
-                LoadDbaFromEntry(database);
+            {
+                if (!database.EndsWith(".caf", StringComparison.OrdinalIgnoreCase))
+                    LoadDbaFromEntry(database);
+                else if (database.Contains('*') || database.Contains('?'))
+                    foreach (var cafPath in ExpandCafWildcard(database))
+                        LoadSingleCafFile(cafPath);
+                else
+                    LoadSingleCafFile(database);
+            }
             return;
         }
 

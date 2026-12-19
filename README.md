@@ -16,7 +16,7 @@
 ### Since 2.0
 
 - **2.1**: `-version`; `@listfile` input for converting many files in one run; `-gamedir` as the clearer name for `-objectdir`; USD meshes record their game-relative material file and submaterial (`cryengine:mtl`, `cryengine:submaterialIndex`, `cryengine:submaterialName`); animation clips carry motion metadata (`cryengine:moveSpeed`, `startRotation`, …) and additive clips are baked; every `.usda` names the converter version that wrote it.
-- **2.2** (in development): `-animdb` converts only the animation databases you pick, instead of every one a character's `.chrparams` lists (some list hundreds).
+- **2.2** (in development): `-animdb` converts only the animation databases or loose `.caf` clips you pick, instead of every one a character's `.chrparams` lists (some list hundreds).
 
 ## Installation
 
@@ -157,6 +157,12 @@ Big characters can list hundreds of animation databases (KCD2's `male.chr` lists
 PS> cgf-converter male.chr -gamedir D:\depot\KCD2 -animdb Animations/humans/male/male_baker.dba -animdb "Animations/humans/male/male_combat*.dba"
 ```
 
+`-animdb` also takes loose clips: a `.caf`, or a folder of them. A `.chrparams` can take every `.caf` under its folders (KCD2's male takes 2,041, mostly cutscene parts in `cinematics/<cutscene>/`):
+
+```powershell
+PS> cgf-converter male.chr -gamedir D:\depot\KCD2 -animdb "Animations/humans/male/cinematics/cin_m0110t_prepadeni__intro_cutscene_p01/*.caf"
+```
+
 `-animdb` implies `-anim` and replaces the `.chrparams` list, loose `.caf` entries included.
 
 ### Split textures - combining split DDS textures
@@ -215,8 +221,9 @@ Filtering (regular expressions, case-insensitive; each repeatable)
 Animation
   -anim                Include animations: the .chrparams, and the .dba, .caf and .cal files it lists
                        (also -animations). A model with several clips also gets one <model>_anim_<clip>.usda per clip.
-  -animdb <.dba>       Load only this animation database instead of everything the .chrparams lists (game-relative
-                       or absolute). Repeatable; wildcards allowed, e.g. "Animations/humans/male/male_combat*.dba".
+  -animdb <.dba|.caf>  Load only this animation database, or loose clip, instead of everything the .chrparams lists
+                       (game-relative or absolute). Repeatable; wildcards allowed, e.g.
+                       "Animations/humans/male/male_combat*.dba" or "Animations/humans/male/cinematics/<cutscene>/*.caf".
                        Implies -anim.
 
 Other

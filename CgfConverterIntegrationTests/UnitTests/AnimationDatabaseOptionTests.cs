@@ -58,6 +58,48 @@ public class AnimationDatabaseOptionTests
     }
 
     [TestMethod]
+    public void ChosenLooseClip_IsLoadedAsACafInsteadOfTheChrparamsList()
+    {
+        // A .chrparams can also take every .caf in its folders (KCD2: "*/*.caf", 2,041 clips for the male)
+        var files = new RecordingFileSystem();
+        var ce = new CryEngine("chars/model.chr", files,
+            new CryEngineOptions(IncludeAnimations: true, AnimationDatabases: ["anims/cinematics/intro/intro_henry.caf"]));
+
+        ce.CreateAnimations();
+
+        CollectionAssert.Contains(files.Requested, "anims/cinematics/intro/intro_henry.caf");
+        Assert.IsFalse(files.Requested.Any(p => p.EndsWith(".dba") || p.EndsWith(".chrparams")),
+            string.Join(", ", files.Requested));
+    }
+
+    [TestMethod]
+    public void ChosenLooseClips_CanBeAFolderWildcard_AndMixWithDatabases()
+    {
+        var gameDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        var folder = Path.Combine(gameDir, "anims", "cinematics", "intro");
+        Directory.CreateDirectory(folder);
+        foreach (var name in new[] { "intro_henry.caf", "intro_konrad.caf" })
+            File.WriteAllBytes(Path.Combine(folder, name), []);
+        File.WriteAllBytes(Path.Combine(gameDir, "anims", "elsewhere.caf"), []);
+        try
+        {
+            var files = new RecordingFileSystem();
+            var ce = new CryEngine("chars/model.chr", files, new CryEngineOptions(ObjectDir: gameDir, IncludeAnimations: true,
+                AnimationDatabases: ["anims/cinematics/intro/*.caf", "anims/chosen.dba"]));
+
+            ce.CreateAnimations();
+
+            var loaded = files.Requested.Select(Path.GetFileName).OrderBy(n => n).ToList();
+            CollectionAssert.AreEqual(new[] { "chosen.dba", "intro_henry.caf", "intro_konrad.caf" }, loaded,
+                string.Join(", ", files.Requested));
+        }
+        finally
+        {
+            Directory.Delete(gameDir, true);
+        }
+    }
+
+    [TestMethod]
     public void ChosenDatabase_CanBeAWildcard()
     {
         var gameDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
