@@ -193,6 +193,10 @@ public sealed class ArgsHandler
                 case "-noconflicts":
                     Args.NoConflicts = true;
                     break;
+                case "-keepext":
+                case "-keepextension":
+                    Args.KeepExtension = true;
+                    break;
                 case "-anim":
                 case "-animations":
                     Args.IncludeAnimations = true;
@@ -360,6 +364,8 @@ public sealed class ArgsHandler
         Console.WriteLine("  -outputdir <dir>     Write output here instead of next to each input (also -out, -outdir).");
         Console.WriteLine("  -pp                  Recreate each input's folder path under the output folder (also -preservepath).");
         Console.WriteLine("  -noconflict          Append _out to output file names (also -noconflicts).");
+        Console.WriteLine("  -keepext             Keep a .chr's or .skin's extension in its output names (model.chr.usda, and its clips");
+        Console.WriteLine("                       model.chr_anim_<clip>.usda), apart from a model.cgf of the same name (also -keepextension).");
         Console.WriteLine();
         Console.WriteLine("Textures");
         Console.WriteLine("  -notex               Leave textures out of the output.");

@@ -28,6 +28,8 @@ public sealed class Args
     public LogLevelEnum LogLevel { get; set; } = LogLevelEnum.Critical;
     /// <summary>Appends _out to output filename to avoid naming conflicts</summary>
     public bool NoConflicts { get; internal set; }
+    /// <summary>Keeps a .chr's or .skin's extension in its output name (model.chr.usda), apart from a model.cgf's</summary>
+    public bool KeepExtension { get; internal set; }
     /// <summary>Name to group all meshes under</summary>
     public bool GroupMeshes { get; internal set; }
     /// <summary>Render Wavefront format files</summary>
