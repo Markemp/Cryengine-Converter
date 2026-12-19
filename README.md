@@ -196,6 +196,8 @@ Output
   -outputdir <dir>     Write output here instead of next to each input (also -out, -outdir).
   -pp                  Recreate each input's folder path under the output folder (also -preservepath).
   -noconflict          Append _out to output file names (also -noconflicts).
+  -keepext             Keep a .chr's or .skin's extension in its output names (model.chr.usda, and its clips
+                       model.chr_anim_<clip>.usda), apart from a model.cgf of the same name (also -keepextension).
 
 Textures
   -notex               Leave textures out of the output.

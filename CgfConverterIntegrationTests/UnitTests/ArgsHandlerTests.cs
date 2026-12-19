@@ -174,6 +174,20 @@ public class ArgsHandlerTests
     }
 
     [TestMethod]
+    [DataRow("-keepext")]
+    [DataRow("-keepextension")]
+    public void ProcessArgs_KeepExtension_SetsKeepExtension(string option)
+    {
+        var model = CreateFile("model.chr");
+        var handler = new ArgsHandler();
+
+        var result = handler.ProcessArgs([model, option]);
+
+        Assert.AreEqual(0, result);
+        Assert.IsTrue(handler.Args.KeepExtension);
+    }
+
+    [TestMethod]
     public void ProcessArgs_AnimDb_CollectsDatabasesAndTurnsOnAnimations()
     {
         var model = CreateFile("model.chr");

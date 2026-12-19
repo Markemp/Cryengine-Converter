@@ -33,7 +33,9 @@ internal static class RendererUtilities
             outputDir = Path.Join(outputDir, FileHandlingExtensions.CombineAndNormalizePath(preserveDir));
         }
 
-        var outputFile = Path.GetFileNameWithoutExtension(referenceName);
+        var outputFile = args.KeepExtension && IsSkinned(referenceName)
+            ? Path.GetFileName(referenceName)
+            : Path.GetFileNameWithoutExtension(referenceName);
         if (string.IsNullOrWhiteSpace(outputFile))
             outputFile = $"CryConv_{DateTime.Now.Ticks:X}_{_counter++}";
         else
@@ -48,6 +50,9 @@ internal static class RendererUtilities
 
         return new FileInfo(Path.Combine(outputDir, outputFile));
     }
+
+    private static bool IsSkinned(string fileName) =>
+        Path.GetExtension(fileName).ToLowerInvariant() is ".chr" or ".skin";
 
     internal static bool IsNodeNameExcluded(this Args args, string nodeName) =>
         args.ExcludeNodeNameRegexes.Any(x => x.IsMatch(nodeName));
