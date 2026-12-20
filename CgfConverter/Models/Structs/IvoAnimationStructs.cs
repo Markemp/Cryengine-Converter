@@ -198,26 +198,30 @@ public static class IvoAnimationHelpers
                 break;
 
             case IvoPositionFormat.SNormPacked:
-                // 0xC2xx: 24-byte header followed by 2 bytes per active axis per key,
-                // interleaved (verified empirically vs StarBreaker hex dump).
+                // 0xC2xx: 24-byte header followed by 2 bytes per active axis per key, one
+                // axis after another: every key's x, then every key's y, then every key's z
+                // (the Hornet's landing gear: each axis's run is smooth; read interleaved,
+                // the legs' parts flew apart).
                 // Header layout: [scale Vec3, offset Vec3]. Inactive axes use FLT_MAX
                 // sentinel in the scale field; their value is just `offset` for every key.
                 {
                     Vector3 scale = ReadVector3(b);
                     Vector3 offset = ReadVector3(b);
 
-                    bool xActive = IsChannelActive(scale.X);
-                    bool yActive = IsChannelActive(scale.Y);
-                    bool zActive = IsChannelActive(scale.Z);
-
-                    for (int i = 0; i < count; i++)
+                    float[] ReadAxis(float axisScale, float axisOffset)
                     {
-                        float x = xActive ? DecompressSNorm(b.ReadUInt16(), scale.X, offset.X) : offset.X;
-                        float y = yActive ? DecompressSNorm(b.ReadUInt16(), scale.Y, offset.Y) : offset.Y;
-                        float z = zActive ? DecompressSNorm(b.ReadUInt16(), scale.Z, offset.Z) : offset.Z;
-
-                        positions.Add(new Vector3(x, y, z));
+                        var values = new float[count];
+                        bool active = IsChannelActive(axisScale);
+                        for (int i = 0; i < count; i++)
+                            values[i] = active ? DecompressSNorm(b.ReadUInt16(), axisScale, axisOffset) : axisOffset;
+                        return values;
                     }
+
+                    var xs = ReadAxis(scale.X, offset.X);
+                    var ys = ReadAxis(scale.Y, offset.Y);
+                    var zs = ReadAxis(scale.Z, offset.Z);
+                    for (int i = 0; i < count; i++)
+                        positions.Add(new Vector3(xs[i], ys[i], zs[i]));
                 }
                 break;
 
