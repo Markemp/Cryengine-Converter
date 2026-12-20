@@ -145,13 +145,13 @@ public partial class UsdRenderer : IRenderer
                 skelRoot.Children.AddRange(CreateSkinnedMeshes());
             }
 
-            // Embed animation in the main file only if there's exactly one.
+            // Embed animation in the main file only if there's exactly one (see EmbedsClip).
             // Multiple animations get exported as separate USDA files instead,
             // since USD only supports binding a single animation to a skeleton.
             if (_controllerIdToJointPath is not null)
             {
                 var animPrims = CreateAnimations(_controllerIdToJointPath, usdDoc.Header);
-                if (animPrims.Count == 1)
+                if (EmbedsClip(animPrims.Count, _args.AnimationDatabases.Count > 0))
                 {
                     var anim = animPrims[0];
                     skelRoot.Children.Add(anim);

@@ -1129,6 +1129,12 @@ public partial class UsdRenderer
     /// <param name="jointPaths">Ordered list of joint paths for skeleton.</param>
     /// <param name="bonePathMap">Mapping from CompiledBone to joint path.</param>
     /// <returns>Number of animation files exported.</returns>
+    /// <summary>
+    /// True if a model's clip goes into its own .usda: only when it has just the one and no clips
+    /// were chosen (-animdb), which always get their own &lt;model&gt;_anim_&lt;clip&gt;.usda.
+    /// </summary>
+    internal static bool EmbedsClip(int clipCount, bool clipsChosen) => clipCount == 1 && !clipsChosen;
+
     private int ExportAnimationFiles(
         Dictionary<uint, string> controllerIdToJointPath,
         List<string> jointPaths,
@@ -1217,7 +1223,7 @@ public partial class UsdRenderer
         }
 
         // Skip if only one animation (already in main file)
-        if (allAnimations.Count <= 1)
+        if (allAnimations.Count == 0 || EmbedsClip(allAnimations.Count, _args.AnimationDatabases.Count > 0))
         {
             Log.D("Only one animation found, skipping separate animation file export");
             return 0;
