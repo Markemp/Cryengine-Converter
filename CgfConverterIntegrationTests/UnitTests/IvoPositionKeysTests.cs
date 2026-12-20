@@ -39,6 +39,23 @@ public class IvoPositionKeysTests
     }
 
     [TestMethod]
+    public void TimeHeader_MarksEachKeyedFrameInABitmask()
+    {
+        // Start and end frame, then one bit per frame from start to end, set where there is a key
+        // (the Hornet's gear keys bunch up early; spacing them evenly tore its pistons apart mid-clip).
+        var stream = new MemoryStream();
+        var w = new BinaryWriter(stream);
+        w.Write((ushort)10);
+        w.Write((ushort)20);
+        w.Write((ushort)0b100_0000_1011);  // frames 10, 11, 13, 20
+        stream.Position = 0;
+
+        var times = IvoAnimationHelpers.ReadTimeKeys(new BinaryReader(stream), 4, 0xC242);
+
+        CollectionAssert.AreEqual(new[] { 10f, 11f, 13f, 20f }, times);
+    }
+
+    [TestMethod]
     public void SNormFull_StoresEachKeysChannelsTogether()
     {
         var b = Track(Vector3.One, Vector3.Zero, 1, 2, 3, 4, 5, 6);
