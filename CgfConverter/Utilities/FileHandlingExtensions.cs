@@ -15,9 +15,12 @@ public static class FileHandlingExtensions
     /// <summary>
     /// Combines a split .dds in place (see DDSUnsplitter). One file at a time per path: models
     /// converted in parallel share textures, and two threads rewriting one file corrupt it.
+    /// A texture the game doesn't have is left alone.
     /// </summary>
     public static string CombineTexture(string path)
     {
+        if (!File.Exists(path))
+            return path;
         lock (_combineLocks.GetOrAdd(Path.GetFullPath(path), _ => new object()))
             return DDSUnsplitter.Library.DDSUnsplitter.Combine(path);
     }
@@ -25,8 +28,18 @@ public static class FileHandlingExtensions
     /// <summary>Material texture file extensions used to search resolve texture paths to files on disk</summary>
     private static readonly string?[] TextureExtensions = { null, ".dds", ".png", ".tif" };
 
-    /// <summary>Attempts to resolve a material path to the correct file extension, and normalizes the path separators</summary>
+    /// <summary>
+    /// Attempts to resolve a material path to the correct file extension, and normalizes the path separators.
+    /// The result is in the first data dir (the game folder), found or not: never relative to the working directory.
+    /// </summary>
     public static string ResolveTextureFile(string imagePath, IPackFileSystem fs, List<string> dataDirs)
+    {
+        var path = FindTextureFile(imagePath, fs, dataDirs);
+        var gameDir = dataDirs?.FirstOrDefault(d => !string.IsNullOrEmpty(d));
+        return gameDir is null || Path.IsPathRooted(path) ? path : Path.Combine(gameDir, path).Replace('\\', '/');
+    }
+
+    private static string FindTextureFile(string imagePath, IPackFileSystem fs, List<string> dataDirs)
     {
         // Check cached location map if available
         static string NormalizePath(string path) => path.Replace('\\', '/');
