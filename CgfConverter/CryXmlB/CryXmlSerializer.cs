@@ -289,12 +289,19 @@ public static class CryXmlSerializer
         return xmlDoc;
     }
 
+    // XmlSerializer's constructor with extra types generates an assembly each call, never freed
+    // (~24 a model). Build each one once; they're safe to share between threads for reading.
+    private static class SerializerFor<TObject>
+    {
+        public static readonly XmlSerializer Instance = new(typeof(TObject), [typeof(Material), typeof(MaterialRef)]);
+    }
+
     public static TObject Deserialize<TObject>(Stream inStream, bool closeAfter = false) where TObject : class
     {
         try
         {
             using MemoryStream ms = new();
-            var xs = new XmlSerializer(typeof(TObject), [typeof(Material), typeof(MaterialRef)]);
+            var xs = SerializerFor<TObject>.Instance;
             var xmlDoc = ReadStream(inStream);
 
             xmlDoc.Save(ms);
@@ -353,12 +360,7 @@ public static class CryXmlSerializer
                 subMatStream.Position = 0;
 
                 // Deserialize the SubMaterials node
-                var serializer = new XmlSerializer(
-                    typeof(SubMaterials),
-                    [typeof(Material), typeof(MaterialRef)]
-                );
-
-                var subMaterials = (SubMaterials)serializer.Deserialize(subMatStream)!;
+                var subMaterials = (SubMaterials)SerializerFor<SubMaterials>.Instance.Deserialize(subMatStream)!;
                 return subMaterials.Materials ?? new List<MaterialBase>();
             }
 
@@ -386,13 +388,8 @@ public static class CryXmlSerializer
         if (subMaterialsNode == null)
             return new List<MaterialBase>();
 
-        var serializer = new XmlSerializer(
-            typeof(SubMaterials),
-            [typeof(Material), typeof(MaterialRef)]
-        );
-
         using var reader = new XmlNodeReader(subMaterialsNode);
-        var subMaterials = (SubMaterials)serializer.Deserialize(reader)!;
+        var subMaterials = (SubMaterials)SerializerFor<SubMaterials>.Instance.Deserialize(reader)!;
         return subMaterials.Materials;
     }
 }
