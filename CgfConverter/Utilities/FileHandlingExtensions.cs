@@ -15,15 +15,24 @@ public static class FileHandlingExtensions
     /// <summary>
     /// Combines a split .dds in place (see DDSUnsplitter). One file at a time per path: models
     /// converted in parallel share textures, and two threads rewriting one file corrupt it.
-    /// A texture the game doesn't have is left alone.
+    /// Once per run: models share textures (100 Carrack models asked for 117 textures 16,360 times),
+    /// and checking an already-combined file reads all of it. A texture the game doesn't have is left alone.
     /// </summary>
     public static string CombineTexture(string path)
     {
         if (!File.Exists(path))
             return path;
-        lock (_combineLocks.GetOrAdd(Path.GetFullPath(path), _ => new object()))
-            return DDSUnsplitter.Library.DDSUnsplitter.Combine(path);
+        var key = Path.GetFullPath(path);
+        if (_combined.TryGetValue(key, out var done))
+            return done;
+        lock (_combineLocks.GetOrAdd(key, _ => new object()))
+            return _combined.TryGetValue(key, out done) ? done : _combined[key] = Combiner(path);
     }
+
+    private static readonly ConcurrentDictionary<string, string> _combined = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Combines one split .dds (DDSUnsplitter); replaceable in tests.</summary>
+    internal static Func<string, string> Combiner = path => DDSUnsplitter.Library.DDSUnsplitter.Combine(path);
 
     /// <summary>Material texture file extensions used to search resolve texture paths to files on disk</summary>
     private static readonly string?[] TextureExtensions = { null, ".dds", ".png", ".tif" };
