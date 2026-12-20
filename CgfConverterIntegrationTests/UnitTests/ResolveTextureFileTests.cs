@@ -43,6 +43,27 @@ public class ResolveTextureFileTests
     public void TextureFoundByFileName_ResolvesInTheGameFolder() =>
         Assert.AreEqual(InGame("textures/loose.dds"), Resolve("objects/gone/loose.tif"));
 
+    // Models share textures: 100 Carrack models asked to combine 117 textures 16,360 times, each
+    // call reading the whole file twice. A run combines each texture once.
+    [TestMethod]
+    public void ATextureIsCombinedOncePerRun()
+    {
+        var texture = InGame("textures/loose.dds");
+        var calls = 0;
+        var combiner = FileHandlingExtensions.Combiner;
+        FileHandlingExtensions.Combiner = path => { calls++; return path; };
+        try
+        {
+            for (var i = 0; i < 3; i++)
+                Assert.AreEqual(texture, FileHandlingExtensions.CombineTexture(texture));
+        }
+        finally
+        {
+            FileHandlingExtensions.Combiner = combiner;
+        }
+        Assert.AreEqual(1, calls);
+    }
+
     // -ut on a missing texture: nothing to combine, and no warning for it.
     [TestMethod]
     public void CombiningAMissingTexture_DoesNothing() =>
