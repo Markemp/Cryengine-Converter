@@ -386,7 +386,7 @@ public sealed class ArgsHandler
         Console.WriteLine("  -animdb <.dba|.caf>  Load only this animation database, or loose clip, instead of everything the .chrparams lists");
         Console.WriteLine("                       (game-relative or absolute). Repeatable; wildcards allowed, e.g.");
         Console.WriteLine("                       \"Animations/humans/male/male_combat*.dba\" or \"Animations/humans/male/cinematics/<cutscene>/*.caf\".");
-        Console.WriteLine("                       Implies -anim.");
+        Console.WriteLine("                       Implies -anim. Each clip gets its own <model>_anim_<clip>.usda, even a lone one.");
         Console.WriteLine();
         Console.WriteLine("Other");
         Console.WriteLine("  -mt <n>              Convert up to n files at once; 0 (the default) uses every core (also -maxthreads).");
