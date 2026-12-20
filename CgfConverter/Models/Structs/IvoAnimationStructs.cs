@@ -94,24 +94,18 @@ public static class IvoAnimationHelpers
         }
         else
         {
-            // 0x42: 8-byte time header (startTime uint16, endTime uint16, marker uint32)
+            // 0x42: start and end frame (uint16 each), then one bit per frame from start
+            // to end, set where there is a key (keys are irregular: the Hornet's landing
+            // gear bunches them early; spacing them evenly broke its parts apart mid-clip).
             ushort startTime = b.ReadUInt16();
             ushort endTime = b.ReadUInt16();
-            b.ReadUInt32(); // marker
-
-            // For single-key animations, just use start time
-            if (count == 1)
+            byte bits = 0;
+            for (int frame = 0; frame <= endTime - startTime && times.Count < count; frame++)
             {
-                times.Add(startTime);
-            }
-            else
-            {
-                // Interpolate times between start and end
-                for (int t = 0; t < count; t++)
-                {
-                    float normalized = count > 1 ? (float)t / (count - 1) : 0;
-                    times.Add(startTime + normalized * (endTime - startTime));
-                }
+                if (frame % 8 == 0)
+                    bits = b.ReadByte();
+                if ((bits >> (frame % 8) & 1) != 0)
+                    times.Add(startTime + frame);
             }
         }
 
