@@ -135,7 +135,7 @@ When making changes, consider whether a version bump is appropriate:
 ### Key Dependencies
 - .NET 10 (`TargetFramework` set once in `Directory.Build.props`)
 - BCnEncoder.Net (DDS decoding/encoding for texture conversion)
-- DDSUnsplitter 1.2.0 (combines split `.dds.N` textures for `-ut`; same author)
+- DDSUnsplitter 1.3.1 (combines split `.dds.N` textures for `-ut`; same author). Before 1.3.1 it also took the files of textures whose names start with the one combined (`mask` and `mask_b`), mixing them
 - Newtonsoft.Json (glTF serialization)
 - Microsoft.XmlSerializer.Generator (Collada performance optimization)
 
@@ -208,6 +208,7 @@ Star Citizen uses binary XML for material files. Parser in `CryXmlSerializer.cs`
 
 ### Multithreading
 Release builds support parallel file processing via `-maxthreads` argument. Debug builds are single-threaded for easier debugging. Use `#if DEBUG` guards around threading logic.
+Everything shared between files must be thread-safe: the `CascadedPackFileSystem` cache was a plain `Dictionary` and failed 12 of 100 models at 16 threads (now a `ConcurrentDictionary`); `CombineTexture` locks per path. Peak memory on the Carrack's 100 largest models: 1.4 GB at 16 threads, 0.6 GB at 4.
 
 ### Test Categories
 Integration tests use `[TestCategory("unit")]` or `[TestCategory("integration")]` attributes. Unit tests run fast without external dependencies. Integration tests require game asset files and validate XML schema compliance.
