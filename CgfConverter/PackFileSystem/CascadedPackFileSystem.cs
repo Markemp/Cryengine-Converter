@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,8 +10,9 @@ public class CascadedPackFileSystem : IPackFileSystem, IDisposable
 {
     private readonly List<IPackFileSystem> _underlying = [];
     
-    // Add a cache for file existence checks to avoid repeatedly searching all file systems
-    private readonly Dictionary<string, IPackFileSystem> _existsCache = new(StringComparer.InvariantCultureIgnoreCase);
+    // Add a cache for file existence checks to avoid repeatedly searching all file systems.
+    // Concurrent: models are converted in parallel, all through one file system.
+    private readonly ConcurrentDictionary<string, IPackFileSystem> _existsCache = new(StringComparer.InvariantCultureIgnoreCase);
 
     public void Add(IPackFileSystem system)
     {
@@ -31,7 +33,7 @@ public class CascadedPackFileSystem : IPackFileSystem, IDisposable
             catch (IOException)
             {
                 // Cache might be stale, remove and continue with normal search
-                _existsCache.Remove(path);
+                _existsCache.TryRemove(path, out _);
             }
         }
 
