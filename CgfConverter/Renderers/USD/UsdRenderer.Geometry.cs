@@ -314,6 +314,7 @@ public partial class UsdRenderer
             // For Ivo format, we must extract only the vertices used by each subset
             // and remap indices from global to local (same approach as Collada/glTF renderers)
             var hasNormals = normals is not null;
+            var packed = _cryData.IsIvoFile || vertsUvs.PackedVertices;
 
             // Calculate bounding box scaling for Ivo format
             var multiplerVector = Vector3.Abs((meshChunk.MinBound - meshChunk.MaxBound) / 2f);
@@ -353,10 +354,9 @@ public partial class UsdRenderer
                     Vector3 vertex = vertUv.Vertex;
                     if (!_cryData.InputFile.EndsWith("skin") && !_cryData.InputFile.EndsWith("chr"))
                     {
-                        if (useScalingBox)
-                            vertex = (vertex * scalingVector) + scalingBoxCenter;
-                        else
-                            vertex = (vertex * multiplerVector) + boundaryBoxCenter;
+                        vertex = useScalingBox
+                            ? RendererUtilities.UnpackVertex(vertex, packed, scalingVector, scalingBoxCenter)
+                            : RendererUtilities.UnpackVertex(vertex, packed, multiplerVector, boundaryBoxCenter);
                     }
 
                     vertices.Add(vertex);

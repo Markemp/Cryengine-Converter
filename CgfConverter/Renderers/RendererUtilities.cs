@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Text.RegularExpressions;
 using CgfConverter.Models.Materials;
 using Extensions;
@@ -10,6 +11,11 @@ namespace CgfConverter.Renderers;
 internal static class RendererUtilities
 {
     private static int _counter;
+
+    /// <summary>A VertsUVs vertex in model space. Star Citizen packs it into -1..1 of a box (its half size
+    /// and centre); other games (KCD2) store it in units.</summary>
+    internal static Vector3 UnpackVertex(Vector3 stored, bool packed, Vector3 halfSize, Vector3 center) =>
+        packed ? stored * halfSize + center : stored;
 
     internal static FileInfo FormatOutputFileName(
         this Args args,

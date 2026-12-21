@@ -171,7 +171,8 @@ internal sealed class ChunkDataStream_800 : ChunkDataStream
                 {
                     vertsUVs[i] = b.ReadVertUV(BytesPerElement, starCitizenFlag == 257);
                 }
-                Data = new Datastream<VertUV>(DataStreamType, NumElements, BytesPerElement, vertsUVs);
+                Data = new Datastream<VertUV>(DataStreamType, NumElements, BytesPerElement, vertsUVs)
+                    { PackedVertices = starCitizenFlag == 257 };
                 break;
 
             case DatastreamType.BONEMAP:
