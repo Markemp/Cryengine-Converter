@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Numerics;
 using CgfConverter;
 using CgfConverter.Renderers;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -55,5 +56,23 @@ public class RendererUtilitiesTests
         var output = ArgsFor().FormatOutputFileName(".usda", Path.Combine("objects", "food.chr"));
 
         Assert.AreEqual("food.usda", output.Name);
+    }
+
+    [TestMethod]
+    public void UnpackVertex_PackedVertex_IsScaledToTheBox()
+    {
+        // Star Citizen packs VertsUVs vertices into -1..1 of the mesh's bounding box
+        var vertex = RendererUtilities.UnpackVertex(new(0.5f, -1, 1), true, new(6, 12, 2), new(0, 3, 1));
+
+        Assert.AreEqual(new Vector3(3, -9, 3), vertex);
+    }
+
+    [TestMethod]
+    public void UnpackVertex_VertexInUnits_IsKept()
+    {
+        // KCD2 stores them in metres: a house's merged mesh came out 6-12 times too large
+        var vertex = RendererUtilities.UnpackVertex(new(5.2f, -11, 17), false, new(6, 12, 2), new(0, 3, 1));
+
+        Assert.AreEqual(new Vector3(5.2f, -11, 17), vertex);
     }
 }

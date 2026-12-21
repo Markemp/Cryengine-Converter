@@ -199,6 +199,10 @@ Cryengine versions (0x744, 0x745, 0x746, 0x900) are handled via naming conventio
 ### Coordinate Systems
 Cryengine uses Z-up coordinate system. Collada output preserves Z-up. Transform matrices are transposed when needed for format compatibility.
 
+### VertsUVs vertices
+
+Star Citizen packs VertsUVs vertices into -1..1 of the mesh's bounding box (`#ivo` files, and CrCh streams flagged 257): the renderers scale them back (`RendererUtilities.UnpackVertex`). Other games store them in units: KCD2 uses VertsUVs for about half its static models (16-byte half floats), and scaling those blew a house's merged mesh up 6-12 times and shifted small props by their box's centre. `Datastream.PackedVertices` records which.
+
 ### Binary XML (CryXmlB)
 Star Citizen uses binary XML for material files. Parser in `CryXmlSerializer.cs` handles magic signature "CryXmlB\0" and deserializes node/reference/content tables. Legacy "pbxml\0" format is also supported.
 

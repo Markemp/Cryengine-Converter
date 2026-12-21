@@ -946,6 +946,7 @@ public partial class BaseGltfRenderer
                     && meshChunk.ScalingVectors is not null;
 
                 var numberOfElements = nodeChunk.MeshData!.GeometryInfo!.GeometrySubsets!.Sum(x => x.NumVertices);
+                var packed = cryData.IsIvoFile || vertsUvs!.PackedVertices;
 
                 var vertslocal = meshChunk.GeometryInfo.VertUVs;
 
@@ -967,7 +968,9 @@ public partial class BaseGltfRenderer
                                 .SelectMany(subset => Enumerable
                                     .Range(subset.FirstVertex, subset.NumVertices)
                                     .Select(i => vertsUvs!.Data[i].Vertex)
-                                    .Select(x => useScalingBox ? (x * scalingVector) + scalingBoxCenter : (x * multiplerVector) + boundaryBoxCenter)
+                                    .Select(x => useScalingBox
+                                        ? RendererUtilities.UnpackVertex(x, packed, scalingVector, scalingBoxCenter)
+                                        : RendererUtilities.UnpackVertex(x, packed, multiplerVector, boundaryBoxCenter))
                                     .Select(SwapAxesForPosition))
                                 .ToArray());
 
