@@ -306,7 +306,18 @@ public partial class UsdRenderer
     private List<string> DataDirs() =>
         string.IsNullOrEmpty(_args.DataDir) ? [] : [_args.DataDir];
 
-    private void CombineTextureFile(string textureFile)
+    /// <summary>The file a USD texture names: with -ut, the .dds the combiner wrote (Crysis 3 ships
+    /// no bare .dds, so its textures resolve to the raw .dds.1).</summary>
+    internal static string TextureFile(string resolved, bool unsplit, Func<string, string> combine)
+    {
+        if (!unsplit)
+            return resolved;
+        var combined = combine(resolved).Replace('\\', '/');
+        return File.Exists(combined) ? combined : resolved;
+    }
+
+    /// <summary>Combines a split texture; the combined file's path, or the input if combining failed.</summary>
+    private string CombineTextureFile(string textureFile)
     {
         try
         {
@@ -319,10 +330,12 @@ public partial class UsdRenderer
             fileInfo.Refresh();
             long sizeAfter = fileInfo.Exists ? fileInfo.Length : -1;
             Log.D($"Combine returned: {result} (size before={sizeBefore}, after={sizeAfter}, changed={sizeBefore != sizeAfter})");
+            return result;
         }
         catch (Exception ex)
         {
             Log.W($"Error combining texture {textureFile}: {ex.Message}");
+            return textureFile;
         }
     }
 
@@ -334,10 +347,8 @@ public partial class UsdRenderer
             return null;
         }
 
-        var textureFile = ResolveTextureFile(texture.File, _args.PackFileSystem, DataDirs());
-
-        if (_args.UnsplitTextures)
-            CombineTextureFile(textureFile);
+        var textureFile = TextureFile(ResolveTextureFile(texture.File, _args.PackFileSystem, DataDirs()),
+                                      _args.UnsplitTextures, CombineTextureFile);
 
         if (File.Exists(textureFile) == false)
         {
