@@ -176,6 +176,18 @@ public abstract class Chunk : IBinaryChunk
             Offset = reader.ReadUInt32();
             ID = reader.ReadInt32();
             DataSize = Size - 16;
+
+            // Some chunks have no header of their own (the bone name list in .anm files with bone data):
+            // what was read is data, so read the chunk from its start, as the table describes it.
+            if (ChunkType != _header.ChunkType)
+            {
+                reader.BaseStream.Seek(_header.Offset, SeekOrigin.Begin);
+                ChunkType = _header.ChunkType;
+                VersionRaw = _header.VersionRaw;
+                Offset = _header.Offset;
+                ID = _header.ID;
+                DataSize = Size;
+            }
         }
 
         if (ChunkType != _header.ChunkType ||

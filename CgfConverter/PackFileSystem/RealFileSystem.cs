@@ -47,7 +47,10 @@ public class RealFileSystem : IPackFileSystem
 
     public string[] Glob(string pattern)
     {
-        var normalizedPattern = FileHandlingExtensions.CombineAndNormalizePath(_rootPath, pattern);
+        // An absolute pattern (a model given by its full path) is taken as it is, not joined to the root.
+        var normalizedPattern = Path.IsPathRooted(pattern)
+            ? FileHandlingExtensions.CombineAndNormalizePath(pattern)
+            : FileHandlingExtensions.CombineAndNormalizePath(_rootPath, pattern);
         var filePattern = Path.GetFileName(normalizedPattern);
 
         // Direct file reference with no wildcards — just check if it exists
@@ -92,7 +95,7 @@ public class RealFileSystem : IPackFileSystem
         try
         {
             var files = Directory.GetFiles(resolvedDir, filePattern, SearchOption.TopDirectoryOnly);
-            return files.Select(f => f[_rootPath.Length..]).ToArray();
+            return files.Select(f => f.StartsWith(_rootPath, StringComparison.OrdinalIgnoreCase) ? f[_rootPath.Length..] : f).ToArray();
         }
         catch (Exception)
         {

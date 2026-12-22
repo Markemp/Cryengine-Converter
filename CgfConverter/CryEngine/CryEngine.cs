@@ -710,6 +710,10 @@ public partial class CryEngine
 
         var modelDir = Path.GetDirectoryName(InputFile);
 
+        // A .cga's parts are animated by the .anm clips beside it (Crysis 3, MWO)
+        if (InputFile.EndsWith(".cga", StringComparison.OrdinalIgnoreCase) && TryLoadAnmClips(modelDir))
+            return;
+
         // Try chrparams first (XML format used by MWO, Star Citizen, etc.)
         if (TryLoadChrParamsAnimations(modelDir))
             return;
@@ -719,6 +723,29 @@ public partial class CryEngine
             return;
 
         Log.D("No animation configuration files found (.chrparams or .cal)");
+    }
+
+    /// <summary>Loads the .cga's .anm clips (see AnmClip.Files); false if it has none.</summary>
+    private bool TryLoadAnmClips(string? modelDir)
+    {
+        var dir = modelDir ?? "";
+        var files = PackFileSystem.Glob(Path.Combine(dir, "*.anm")).Concat(PackFileSystem.Glob(Path.Combine(dir, "*.cga")));
+        foreach (var (clip, path) in AnmClip.Files(InputFile, files))
+        {
+            try
+            {
+                var anm = AnmClip.FromModel(Model.FromStream(path, PackFileSystem.GetStream(path), true), clip);
+                if (anm.BoneTracks.Count > 0)  // 46 of MWO's are empty exports: timing, no parts
+                    CafAnimations.Add(anm);
+                Log.D("Clip {0}: {1} parts, frames {2}..{3}", clip, anm.BoneTracks.Count, anm.StartFrame, anm.EndFrame);
+            }
+            catch (Exception ex)
+            {
+                Log.W("Error loading clip {0}: {1}", path, ex.Message);
+            }
+        }
+        Log.D("Loaded {0} .anm clip(s)", CafAnimations.Count);
+        return CafAnimations.Count > 0;
     }
 
     /// <summary>
@@ -1445,7 +1472,7 @@ public partial class CryEngine
     /// <summary>
     /// Computes CRC32 of a bone name (lowercase) for controller ID matching.
     /// </summary>
-    private static uint ComputeBoneNameCrc32(string boneName)
+    internal static uint ComputeBoneNameCrc32(string boneName)
     {
         // CryEngine uses lowercase CRC32 for bone names
         var bytes = System.Text.Encoding.ASCII.GetBytes(boneName.ToLowerInvariant());
