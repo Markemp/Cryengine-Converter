@@ -67,7 +67,11 @@ public class Program
             else if (CryTerrain.SupportsFile(inputFile))
                 ExportSingleTerrain(inputFile);
             else
+            {
+                Console.WriteLine($"Failed: {inputFile}");
+                Log.E("Unsupported file type: {0}", inputFile);
                 continue;
+            }
 
             Console.WriteLine($"Converted: {inputFile}");
         }
@@ -111,6 +115,13 @@ public class Program
                 workers.Add(Task.Run(() => ExportSingleModel(inputFile)), inputFile);
             else if (CryTerrain.SupportsFile(inputFile))
                 workers.Add(Task.Run(() => ExportSingleTerrain(inputFile)), inputFile);
+            else
+            {
+                // Say so, rather than counting it as rendered: a .cdf (assembled by the importer) wrote nothing
+                Console.WriteLine($"Failed: {inputFile}");
+                Log.E("Unsupported file type: {0}", inputFile);
+                numErrorsOccurred++;
+            }
 
             i++;
         }
