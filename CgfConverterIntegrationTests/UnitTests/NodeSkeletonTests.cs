@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using CgfConverter;
@@ -87,6 +88,17 @@ public class NodeWorldTransformTests
             .Select(m => m with { M44 = 0 }).ToList();
 
         Assert.AreEqual(new Vector3(1, 2, 3), CgfConverter.Renderers.USD.UsdRenderer.WorldTransform(chain).Translation);
+    }
+
+    [TestMethod]
+    public void UniqueName_NumbersANameAlreadyTaken()
+    {
+        // Crysis 3's vtol_cutscene.cga: front_landing_gear_river's mesh and its child node share the name
+        var used = new HashSet<string> { "front_landing_gear_river" };
+
+        Assert.AreEqual("front_landing_gear_river_1", CgfConverter.Renderers.USD.UsdRenderer.UniqueName("front_landing_gear_river", used));
+        Assert.AreEqual("front_landing_gear_river_2", CgfConverter.Renderers.USD.UsdRenderer.UniqueName("front_landing_gear_river", used));
+        Assert.AreEqual("wheel", CgfConverter.Renderers.USD.UsdRenderer.UniqueName("wheel", used));
     }
 
     [TestMethod]
