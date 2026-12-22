@@ -49,53 +49,38 @@ internal sealed class ChunkController_826 : ChunkController
         ControllerFlags = b.ReadUInt32();
         ControllerID = b.ReadUInt32();
 
-        switch (ControllerType)
+        var keys = ReadKeys(b, ControllerType, NumKeys);
+        Vec3Keys = keys.Vec3Keys;
+        QuatKeys = keys.QuatKeys;
+        FloatKeys = keys.FloatKeys;
+    }
+
+    internal sealed record Keys(List<(int Time, Vector3 Value)> Vec3Keys, List<(int Time, Quaternion Value)> QuatKeys,
+                                List<(int Time, float Value)> FloatKeys);
+
+    /// <summary>A controller's keys, by its type. Only the value is kept: TCB params and Bezier tangents
+    /// are read and discarded.</summary>
+    internal static Keys ReadKeys(BinaryReader b, CtrlType type, int count)
+    {
+        var keys = new Keys([], [], []);
+        // Bytes after the time and value: 5 TCB floats; Bezier3's in and out tangents (6 floats: every
+        // scale track in Crysis 3's and MWO's .anm files is 40 bytes a key)
+        var (extra, size) = type switch
         {
-            // CryTCB3Key — 36 bytes: int32 time, Vec3 val, 5× float TCB params
-            case CtrlType.TBC3:
-            case CtrlType.LINEAR3:
-            case CtrlType.BEZIER3:
-                for (int i = 0; i < NumKeys; i++)
-                {
-                    int time = b.ReadInt32();
-                    Vector3 val = b.ReadVector3();
-                    b.ReadSingle(); b.ReadSingle(); b.ReadSingle(); // t, c, b
-                    b.ReadSingle(); b.ReadSingle();                  // ein, eout
-                    Vec3Keys.Add((time, val));
-                }
-                break;
-
-            // CryTCBQKey — 40 bytes: int32 time, Quat val, 5× float TCB params
-            case CtrlType.TBCQ:
-            case CtrlType.LINEARQ:
-            case CtrlType.BEZIERQ:
-                for (int i = 0; i < NumKeys; i++)
-                {
-                    int time = b.ReadInt32();
-                    Quaternion val = b.ReadQuaternion();
-                    b.ReadSingle(); b.ReadSingle(); b.ReadSingle(); // t, c, b
-                    b.ReadSingle(); b.ReadSingle();                  // ein, eout
-                    QuatKeys.Add((time, val));
-                }
-                break;
-
-            // CryTCB1Key — 28 bytes: int32 time, float val, 5× float TCB params
-            case CtrlType.TBC1:
-            case CtrlType.LINEAR1:
-            case CtrlType.BEZIER1:
-                for (int i = 0; i < NumKeys; i++)
-                {
-                    int time = b.ReadInt32();
-                    float val = b.ReadSingle();
-                    b.ReadSingle(); b.ReadSingle(); b.ReadSingle(); // t, c, b
-                    b.ReadSingle(); b.ReadSingle();                  // ein, eout
-                    FloatKeys.Add((time, val));
-                }
-                break;
-
-            default:
-                // NONE, CRYBONE, BSPLINE* etc. — not used in practice for CAF animation
-                break;
+            CtrlType.TBC3 or CtrlType.LINEAR3 => (5, 3),
+            CtrlType.BEZIER3 => (6, 3),
+            CtrlType.TBCQ or CtrlType.LINEARQ or CtrlType.BEZIERQ => (5, 4),
+            CtrlType.TBC1 or CtrlType.LINEAR1 or CtrlType.BEZIER1 => (5, 1),
+            _ => (0, 0),  // NONE, CRYBONE, BSPLINE*: not seen in practice
+        };
+        for (int i = 0; size > 0 && i < count; i++)
+        {
+            int time = b.ReadInt32();
+            if (size == 3) keys.Vec3Keys.Add((time, b.ReadVector3()));
+            else if (size == 4) keys.QuatKeys.Add((time, b.ReadQuaternion()));
+            else keys.FloatKeys.Add((time, b.ReadSingle()));
+            for (int e = 0; e < extra; e++) b.ReadSingle();
         }
+        return keys;
     }
 }

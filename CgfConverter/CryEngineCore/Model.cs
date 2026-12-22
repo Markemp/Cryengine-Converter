@@ -181,13 +181,14 @@ public class Model
     {
         b.BaseStream.Seek(ChunkTableOffset, SeekOrigin.Begin);
 
-        // For 0x744-format CAF animation files the NumChunks header field is unreliable
+        // For 0x744-format CAF and ANM animation files the NumChunks header field is unreliable
         // (it contains frame count or other unrelated data rather than the chunk count).
         // Compute the actual count from the bytes remaining at the chunk table position,
         // since ChunkHeader_744 is exactly 16 bytes.  Other 0x744 file types (.cga, .cgf,
         // .chr, .skin) have a correct NumChunks in their header, so we leave those alone.
         if (FileVersion == FileVersion.x0744 &&
-            string.Equals(Path.GetExtension(FileName), ".caf", StringComparison.OrdinalIgnoreCase))
+            (string.Equals(Path.GetExtension(FileName), ".caf", StringComparison.OrdinalIgnoreCase)
+             || string.Equals(Path.GetExtension(FileName), ".anm", StringComparison.OrdinalIgnoreCase)))
         {
             var availableBytes = b.BaseStream.Length - b.BaseStream.Position;
             NumChunks = (uint)(availableBytes / 16);
@@ -201,14 +202,17 @@ public class Model
             chunkHeaders.Add(header);
         }
 
-        // Set sizes for versions that don't have sizes (x0744 and x0900 chunk headers don't include size)
-        // Chunks are stored in offset order in the chunk table, so we can calculate sizes directly
+        // Set sizes for versions that don't have sizes (x0744 and x0900 chunk headers don't include size):
+        // each chunk runs to the next by offset (the table isn't always in offset order: .anm files with
+        // bone data), and a 0x744 file's last chunk to the chunk table.
         if (FileVersion == FileVersion.x0744 || FileVersion == FileVersion.x0900)
         {
-            for (int i = 0; i < chunkHeaders.Count - 1; i++)
-            {
-                chunkHeaders[i].Size = (uint)(chunkHeaders[i + 1].Offset - chunkHeaders[i].Offset);
-            }
+            var byOffset = chunkHeaders.OrderBy(h => h.Offset).ToList();
+            for (int i = 0; i < byOffset.Count - 1; i++)
+                byOffset[i].Size = byOffset[i + 1].Offset - byOffset[i].Offset;
+            var last = byOffset.LastOrDefault();
+            if (FileVersion == FileVersion.x0744 && last is not null && ChunkTableOffset - 4 > last.Offset)
+                last.Size = (uint)(ChunkTableOffset - 4) - last.Offset;
         }
     }
 
