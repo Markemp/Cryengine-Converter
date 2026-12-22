@@ -7,12 +7,15 @@ Released alongside [Cryengine Importer 4.0](https://github.com/Markemp/Cryengine
 - **`-animdb <database>`**: convert only the animation databases you choose (repeatable, implies `-anim`), instead of every database a `.chrparams` lists. It also takes loose `.caf` clips and wildcards (`<folder>/*.caf`), e.g. a KCD2 cutscene's folder. Clips chosen this way always get their own `<model>_anim_<clip>.usda`, leaving the model's file alone (#285, #293, #301).
 - **`-keepext`**: a `.chr` or `.skin` writes `<name>.chr.usda` / `<name>.skin.usda`, so it no longer overwrites a `.cgf`/`.cga` of the same name (351 Star Citizen models share one) (#291).
 - **Star Citizen**: vertex colours are written correctly (paint wear, cavity AO), and `-ut` combines every material layer's textures, not only those in the USD (#289).
+- **`.anm` clips** (animated `.cga` parts: Crysis 3 doors and machines, MWO weapon recoil and pod doors): with `-anim`, an older `.cga` with clips gets a skeleton of its nodes, each part bound to its own, and its clips as animations, in USD output only (#307).
 - The usage is printed when an option is missing its value (#287).
 
 ## Fixes
 
 - Star Citizen animations: packed positions are read one axis after another, and key frames from the time header's bitmask. Landing gear and other parts no longer come apart in mid-animation (#298, #299).
 - KCD2 models are no longer 6–12× too large: vertices are scaled to the bounding box only when Star Citizen packed them (#302). **Reconvert KCD2 models converted with 2.1.x by hand.**
+- Crysis 3: split textures (no bare `.dds`, the header in `.dds.0`) are named as the combined `.dds` with `-ut`, not as `.dds.1`, which Blender can't read (#306).
+- A model given by an absolute path finds its `.anm` clips (#307).
 - Textures resolve in the game folder, never the working directory (#295).
 - An empty or missing `MaterialRef` keeps its slot (#294).
 - Multithreaded conversions: chunk ids and the file system's existence cache are now thread-safe. Before, about 1 model in 8 could fail in large batches (#290, #303).
