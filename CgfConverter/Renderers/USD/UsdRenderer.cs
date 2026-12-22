@@ -73,6 +73,16 @@ public partial class UsdRenderer : IRenderer
         return shaders;
     }
 
+    /// <summary>
+    /// The model's skeleton; for an older .cga whose .anm clips loaded, one made of its nodes (made here, not
+    /// in the model, as the other renderers expect a skeleton to come with vertex weights).
+    /// </summary>
+    private SkinningInfo? Skinning => _skinning ??= _cryData.SkinningInfo ??
+        (!_cryData.IsIvoFile && _cryData.CafAnimations.Count > 0 &&
+         _cryData.InputFile.EndsWith(".cga", System.StringComparison.OrdinalIgnoreCase)
+            ? NodeSkeleton.FromNodes(_cryData.Nodes) : null);
+    private SkinningInfo? _skinning;
+
     // Cached skeleton data for multi-file animation export
     private Dictionary<uint, string>? _controllerIdToJointPath;
     private List<string>? _jointPaths;
@@ -124,11 +134,11 @@ public partial class UsdRenderer : IRenderer
         var rootPrim = usdDoc.Prims[0];
 
         // Check if this model has skeletal animation
-        bool hasSkeleton = _cryData.SkinningInfo?.HasSkinningInfo ?? false;
+        bool hasSkeleton = Skinning?.HasSkinningInfo ?? false;
 
         if (hasSkeleton)
         {
-            Log.D("Model has skeleton with {0} bones", _cryData.SkinningInfo!.CompiledBones!.Count);
+            Log.D("Model has skeleton with {0} bones", Skinning!.CompiledBones!.Count);
 
             var skelRoot = CreateSkeleton(out _controllerIdToJointPath, out _jointPaths, out _bonePathMap, out _compiledBoneIndexToJointIndex);
 
@@ -182,7 +192,7 @@ public partial class UsdRenderer : IRenderer
     /// </summary>
     private bool HasIvoSkeletonBinding()
     {
-        var bones = _cryData.SkinningInfo?.CompiledBones;
+        var bones = Skinning?.CompiledBones;
         if (bones is null || bones.Count == 0)
             return false;
 

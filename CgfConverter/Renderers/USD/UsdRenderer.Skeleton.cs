@@ -36,7 +36,7 @@ public partial class UsdRenderer
         jointPaths = new List<string>();
         bonePathMap = new Dictionary<CompiledBone, string>();
         var usedPaths = new HashSet<string>();
-        BuildJointPaths(_cryData.SkinningInfo!.RootBone, "", jointPaths, bonePathMap, usedPaths);
+        BuildJointPaths(Skinning!.RootBone, "", jointPaths, bonePathMap, usedPaths);
 
         // Build controller ID to joint path mapping for animation binding
         // Add both stored controller IDs and computed CRC32 hashes of bone names
@@ -72,7 +72,7 @@ public partial class UsdRenderer
         // - IntSkinVertex.BoneMapping.BoneIndex contains indices into CompiledBones array order
         // - USD skel:jointIndices expects indices into jointPaths array order
         // - These orders may differ due to depth-first vs linear traversal
-        var compiledBones = _cryData.SkinningInfo.CompiledBones!;
+        var compiledBones = Skinning.CompiledBones!;
         compiledBoneIndexToJointIndex = new int[compiledBones.Count];
 
         // Build reverse lookup from path to jointPaths index
@@ -141,7 +141,7 @@ public partial class UsdRenderer
         bonePathMap[bone] = bonePath;
 
         // Recursively process children
-        var childBones = _cryData.SkinningInfo!.GetChildBones(bone);
+        var childBones = Skinning!.GetChildBones(bone);
         foreach (var childBone in childBones)
         {
             BuildJointPaths(childBone, bonePath, jointPaths, bonePathMap, usedPaths);
@@ -252,7 +252,7 @@ public partial class UsdRenderer
     private void AddSkinningAttributes(UsdMesh meshPrim, ChunkNode nodeChunk, IEnumerable<MeshSubset>? subsets = null, Matrix4x4? geomBindTransform = null)
     {
         // Get skinning data
-        var skinningInfo = _cryData.SkinningInfo!;
+        var skinningInfo = Skinning!;
 
         // Ensure we have the bone index mapping (set up by CreateSkeleton)
         if (_compiledBoneIndexToJointIndex is null)
@@ -341,6 +341,17 @@ public partial class UsdRenderer
                         jointWeights.Add(boneMapping.Weight[i]);
                     }
                 }
+            }
+        }
+        else if (skinningInfo.CompiledBones!.FindIndex(b => b.ObjectNodeIndex == _cryData.Nodes.IndexOf(nodeChunk)) is var bone and >= 0
+            && meshPrim.Attributes.OfType<UsdPointsList>().FirstOrDefault() is { } points)
+        {
+            // A node skeleton's part (an older .cga's): the whole mesh moves with its own node's joint.
+            int joint = bone < _compiledBoneIndexToJointIndex.Length ? _compiledBoneIndexToJointIndex[bone] : bone;
+            for (int i = 0; i < points.Values.Count; i++)
+            {
+                jointIndices.AddRange([joint, 0, 0, 0]);
+                jointWeights.AddRange([1f, 0, 0, 0]);
             }
         }
         else

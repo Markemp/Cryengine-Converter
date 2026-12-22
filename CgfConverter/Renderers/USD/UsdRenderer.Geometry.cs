@@ -120,17 +120,15 @@ public partial class UsdRenderer
     /// </summary>
     private static Matrix4x4 ComputeNodeWorldTransform(ChunkNode node)
     {
-        var current = node;
-        var worldTransform = current.Transform;
-
-        while (current.ParentNode is not null)
-        {
-            current = current.ParentNode;
-            worldTransform = worldTransform * current.Transform;
-        }
-
-        return worldTransform;
+        var chain = new List<Matrix4x4>();
+        for (var current = node; current is not null && chain.Count < 1000; current = current.ParentNode)
+            chain.Add(current.Transform);
+        return WorldTransform(chain);
     }
+
+    /// <summary>The world transform of a node from its own and its ancestors' matrices, the node's first.</summary>
+    internal static Matrix4x4 WorldTransform(IReadOnlyList<Matrix4x4> chain) =>
+        chain.Aggregate(Matrix4x4.Identity, (world, local) => world * NodeSkeleton.Affine(local));
 
     /// <summary>
     /// Creates a USD prim for a CryEngine node, deduplicating names among siblings.

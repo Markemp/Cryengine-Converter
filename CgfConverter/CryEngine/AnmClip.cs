@@ -22,7 +22,9 @@ internal static class AnmClip
     /// <summary>
     /// A clip of the parts' keys, in frames and metres. Rotation keys are axis-angle (x, y, z, angle), each
     /// relative to the key before it, as 3ds Max stores TCB rotations: composed in the part's own frame
-    /// (real clips turn about one axis per track or by under 0.01 rad, so the order isn't confirmed). The
+    /// (real clips turn about one axis per track or by under 0.01 rad, so the order isn't confirmed), and
+    /// turning the other way from the node matrices (each track's first key is the inverse of its node's
+    /// rotation), so each rotation is the conjugate of the keys' composition. The
     /// Timing range picks the clip out of the keys (the drill machine's clips share one timeline: "opening"
     /// is frames 0..80, "rotation" 80..300); without one it lasts to its last key.
     /// </summary>
@@ -39,7 +41,7 @@ internal static class AnmClip
             {
                 if (key.W != 0)
                     rotation = Quaternion.Normalize(rotation * Quaternion.CreateFromAxisAngle(Vector3.Normalize(new Vector3(key.X, key.Y, key.Z)), key.W));
-                rotations.Add(rotation);
+                rotations.Add(Quaternion.Conjugate(rotation));
             }
             var id = CryEngine.ComputeBoneNameCrc32(node.Name);
             clip.ControllerIdToBoneName[id] = node.Name;

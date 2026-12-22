@@ -58,7 +58,21 @@ public class AnmClipTests
 
         var angles = rotations.Select(q => MathF.Round(2 * MathF.Acos(Math.Clamp(q.W, -1, 1)) * 180 / MathF.PI)).ToArray();
         CollectionAssert.AreEqual(new[] { 90f, 180f, 180f }, angles);
-        Assert.AreEqual(1f, Vector3.Normalize(new Vector3(rotations[1].X, rotations[1].Y, rotations[1].Z)).Z, 1e-5);
+        Assert.AreEqual(1f, MathF.Abs(Vector3.Normalize(new Vector3(rotations[1].X, rotations[1].Y, rotations[1].Z)).Z), 1e-5);
+    }
+
+    [TestMethod]
+    public void Build_RotationKeysTurnTheOtherWay()
+    {
+        // A key's angle is the inverse of the node's own rotation as its matrix gives it: in every .anm track
+        // whose first key isn't 0° or 180°, 2,583 of them.
+        var node = Still with { Rotations = [(0, new Quaternion(0, 0, 1, MathF.PI / 2))] };
+
+        var rotation = AnmClip.Build("open", "x.anm", 160, 0, 0, [node]).BoneTracks.Values.Single().Rotations[0];
+
+        var x = Vector3.Transform(Vector3.UnitX, rotation);
+        Assert.AreEqual(0f, x.X, 1e-5);
+        Assert.AreEqual(-1f, x.Y, 1e-5);
     }
 
     [TestMethod]
