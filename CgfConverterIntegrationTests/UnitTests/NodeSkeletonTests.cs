@@ -88,4 +88,17 @@ public class NodeWorldTransformTests
 
         Assert.AreEqual(new Vector3(1, 2, 3), CgfConverter.Renderers.USD.UsdRenderer.WorldTransform(chain).Translation);
     }
+
+    [TestMethod]
+    public void NodeWorldTransform_OfASkinNodeKeepsItsOffset()
+    {
+        // Crysis 3's psycho_head.skin: vertices around zero, its node 1.63 m up (the skin's geomBindTransform)
+        var node = new CgfConverter.CryEngineCore.ChunkNode_823
+        {
+            ParentNodeID = ~0,
+            Transform = Matrix4x4.CreateTranslation(0, 0.06186f, 1.63168f) with { M44 = 0 }
+        };
+
+        Assert.AreEqual(new Vector3(0, 0.06186f, 1.63168f), CgfConverter.Renderers.USD.UsdRenderer.NodeWorldTransform(node).Translation);
+    }
 }

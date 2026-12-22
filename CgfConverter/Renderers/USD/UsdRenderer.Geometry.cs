@@ -64,7 +64,7 @@ public partial class UsdRenderer
             // Compute the node's world transform by walking up the hierarchy
             // This becomes the geomBindTransform so vertices in node-local space
             // are correctly placed in skeleton world space
-            var geomBindTransform = ComputeNodeWorldTransform(cryNode);
+            var geomBindTransform = NodeWorldTransform(cryNode);
 
             // Get geometry subsets for per-subset bone mapping extraction
             var subsets = (cryNode.MeshData as ChunkMesh)?.GeometryInfo?.GeometrySubsets;
@@ -103,8 +103,9 @@ public partial class UsdRenderer
             }
             meshPrim.Name = meshName;
 
-            // .skin/.chr meshes are already in world space, use identity geomBindTransform
-            AddSkinningAttributes(meshPrim, cryNode);
+            // Usually in model space already (identity), but some keep an offset in their node:
+            // Crysis 3's psycho_head.skin and cell_flanker.skin sit 1.6 m and 1 m up, vertices around zero
+            AddSkinningAttributes(meshPrim, cryNode, geomBindTransform: NodeWorldTransform(cryNode));
 
             meshPrims.Add(meshPrim);
             Log.D($"Created skinned mesh '{cryNode.Name}' bound to skeleton");
@@ -118,7 +119,7 @@ public partial class UsdRenderer
     /// For Ivo nodes, Transform is in .NET row-vector convention (via ConvertToLocalTransformMatrix),
     /// so accumulation must be child * parent to correctly apply parent rotation to child translation.
     /// </summary>
-    private static Matrix4x4 ComputeNodeWorldTransform(ChunkNode node)
+    internal static Matrix4x4 NodeWorldTransform(ChunkNode node)
     {
         var chain = new List<Matrix4x4>();
         for (var current = node; current is not null && chain.Count < 1000; current = current.ParentNode)
