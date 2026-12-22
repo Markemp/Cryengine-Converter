@@ -136,16 +136,7 @@ public partial class UsdRenderer
     /// </summary>
     private UsdPrim CreateNode(ChunkNode node, string parentPath, HashSet<string> usedSiblingNames)
     {
-        string cleanNodeName = CleanPathString(node.Name);
-
-        // Deduplicate: if a sibling already has this name, append numeric suffix
-        if (!usedSiblingNames.Add(cleanNodeName))
-        {
-            int suffix = 1;
-            while (!usedSiblingNames.Add($"{cleanNodeName}_{suffix}"))
-                suffix++;
-            cleanNodeName = $"{cleanNodeName}_{suffix}";
-        }
+        string cleanNodeName = UniqueName(CleanPathString(node.Name), usedSiblingNames);
 
         var nodePrim = new UsdXform(cleanNodeName, parentPath);
         nodePrim.Attributes.Insert(0, new UsdToken<List<string>>("xformOpOrder", ["xformOp:transform"], true));
@@ -161,7 +152,8 @@ public partial class UsdRenderer
         if (children is not null)
         {
             string nodePath = string.IsNullOrEmpty(parentPath) ? $"/{cleanNodeName}" : $"{parentPath}/{cleanNodeName}";
-            var usedChildNames = new HashSet<string>();
+            // The node's own mesh is a sibling of its children (vtol_cutscene.cga: a child named as its parent)
+            var usedChildNames = meshPrim is null ? new HashSet<string>() : new HashSet<string> { meshPrim.Name };
             foreach (var childNode in children)
             {
                 nodePrim.Children.Add(CreateNode(childNode, nodePath, usedChildNames));
@@ -169,6 +161,15 @@ public partial class UsdRenderer
         }
 
         return nodePrim;
+    }
+
+    /// <summary>The name, numbered (name_1, name_2...) if a sibling has it already; taken into used.</summary>
+    internal static string UniqueName(string name, HashSet<string> used)
+    {
+        var unique = name;
+        for (int suffix = 1; !used.Add(unique); suffix++)
+            unique = $"{name}_{suffix}";
+        return unique;
     }
 
     private UsdPrim? CreateMeshPrim(ChunkNode nodeChunk)
