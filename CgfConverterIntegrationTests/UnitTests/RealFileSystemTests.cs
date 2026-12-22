@@ -45,6 +45,17 @@ public class RealFileSystemTests
     }
 
     [TestMethod]
+    public void Glob_AnAbsolutePatternUnderTheRootFindsItsFiles()
+    {
+        // The importer passes models by absolute path: a .cga's .anm clips are globbed beside it.
+        var found = _fs.Glob(Path.Combine(_tempDir, "Objects", "Ships", "*.mtl"));
+
+        Assert.AreEqual(1, found.Length);
+        Assert.IsTrue(found[0].EndsWith("hornet.mtl"));
+        Assert.IsTrue(_fs.Exists(found[0]));
+    }
+
+    [TestMethod]
     public void Exists_ExactCase_ReturnsTrue()
     {
         Assert.IsTrue(_fs.Exists(Path.Combine("Objects", "Ships", "hornet.mtl")));
