@@ -356,6 +356,9 @@ public partial class CryEngine
                 
                 Nodes.Add(node);
             }
+
+            if (Path.GetExtension(InputFile).Equals(".cgf", StringComparison.OrdinalIgnoreCase))
+                SingleMesh.DropOffset(Nodes);
         }
     }
 

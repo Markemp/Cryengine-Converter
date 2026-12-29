@@ -7,6 +7,7 @@ Released alongside [Cryengine Importer 4.0](https://github.com/Markemp/Cryengine
 - **`-animdb <database>`**: convert only the animation databases you choose (repeatable, implies `-anim`), instead of every database a `.chrparams` lists. It also takes loose `.caf` clips and wildcards (`<folder>/*.caf`), e.g. a KCD2 cutscene's folder. Clips chosen this way always get their own `<model>_anim_<clip>.usda`, leaving the model's file alone (#285, #293, #301).
 - **`-keepext`**: a `.chr` or `.skin` writes `<name>.chr.usda` / `<name>.skin.usda`, so it no longer overwrites a `.cgf`/`.cga` of the same name (351 Star Citizen models share one) (#291).
 - **Star Citizen**: vertex colours are written correctly (paint wear, cavity AO), and `-ut` combines every material layer's textures, not only those in the USD (#289).
+- **Misplaced models**: a `.cgf` with a single mesh is written at its origin, as the game loads it. Its node's position in the file, often left over from the artist's scene, put some models hundreds of metres out of place in levels and turned others on their side (about 600 of MWO's models). Convert affected models again.
 - **`.anm` clips** (animated `.cga` parts: Crysis 3 doors and machines, MWO weapon recoil and pod doors): with `-anim`, an older `.cga` with clips gets a skeleton of its nodes, each part bound to its own, and its clips as animations, in USD output only (#307).
 - The usage is printed when an option is missing its value (#287).
 
