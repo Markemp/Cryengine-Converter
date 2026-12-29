@@ -319,4 +319,6 @@ OpenCover/
 
 # Inno Setup installer build output
 installer/output/
+# DDS-Unsplitter.exe, fetched by installer/Get-DDSUnsplitter.ps1
+installer/redist/
 

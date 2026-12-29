@@ -24,7 +24,7 @@ Two options on the [Releases page](https://github.com/Markemp/Cryengine-Converte
 
 ### Option A — Installer (recommended)
 
-Download `cgf-converter-setup-<version>.exe` and run it. The wizard installs to `%LocalAppData%\Programs\Cryengine Converter` (per-user, no UAC) by default and adds the install directory to your `PATH`. Uninstall via Settings → Apps cleans up everything including the PATH entry.
+Download `cgf-converter-setup-<version>.exe` and run it. The wizard installs to `%LocalAppData%\Programs\Cryengine Converter` (per-user, no UAC) by default and adds the install directory to your `PATH`. It also installs [DDS-Unsplitter](https://github.com/Markemp/DDS-Unsplitter), which the Blender add-on uses for split textures that no model names. Uninstall via Settings → Apps cleans up everything including the PATH entry.
 
 ### Option B — Loose executable
 

@@ -187,6 +187,13 @@ jobs:
           Copy-Item $signed.FullName `
                     "cgf-converter\bin\Release\net10.0\win-x64\publish\cgf-converter.exe" -Force
 
+      - name: Fetch DDS-Unsplitter
+        # Bundled unsigned: SignPath's open source terms only let this project sign
+        # what is built from this repository, under one product name and version.
+        # The script checks its hash, and the signed installer covers it.
+        shell: pwsh
+        run: installer\Get-DDSUnsplitter.ps1
+
       - name: Compile installer with Inno Setup
         # Inno Setup is preinstalled on the windows-latest runner image.
         # Runs after signing cgf-converter.exe so the signed binary is bundled.

@@ -68,7 +68,10 @@ End-user installer is built with **Inno Setup 6** (per-user install by default, 
 # Step 1: publish the self-contained Windows binary (must come first — installer pulls from this path)
 dotnet publish cgf-converter\cgf-converter.csproj -c Release
 
-# Step 2: compile the installer
+# Step 2: fetch the DDS-Unsplitter.exe that is installed beside the converter
+powershell -ExecutionPolicy Bypass -File installer\Get-DDSUnsplitter.ps1
+
+# Step 3: compile the installer
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\cgf-converter.iss
 
 # Output: installer\output\cgf-converter-setup-<version>.exe
@@ -77,12 +80,15 @@ dotnet publish cgf-converter\cgf-converter.csproj -c Release
 **Files involved:**
 - `installer/cgf-converter.iss` — the Inno Setup script (commented thoroughly)
 - `installer/README.txt` — short readme that ships with the install
+- `installer/Get-DDSUnsplitter.ps1` — downloads `DDS-Unsplitter.exe` to `installer/redist/` (gitignored) from its GitHub release
 - `installer/output/` — gitignored, holds the compiled installer
 
 **Critical invariants:**
 - The `AppId` GUID in `cgf-converter.iss` (`267AC84D-FD30-4860-A971-393139539822`) **must stay stable across versions**. Changing it will create duplicate Add/Remove Programs entries and break upgrades.
 - The version in `cgf-converter.iss` (`MyAppVersion`) is currently hardcoded — **keep it in sync with `Directory.Build.props`** when bumping versions, or template it via `iscc /D` later.
 - The publish-output path in the script (`PublishDir`) targets `cgf-converter\bin\Release\net10.0\win-x64\publish` — the TargetFramework is set once in `Directory.Build.props`; if it changes, update this path and the paths in `.github/workflows/build.yml` and `release.yml` too.
+
+- The bundled `DDS-Unsplitter.exe` has the version of the `DDSUnsplitter` package in `CgfConverter.csproj`; when bumping that, **update the hash in `Get-DDSUnsplitter.ps1`**, or the build stops. The importer looks for it beside `cgf-converter.exe`.
 
 **Testing the installer:**
 The safe way is **Windows Sandbox** (Settings → Apps → Optional Features → enable "Windows Sandbox", reboot once). Drag the `.exe` into a sandbox session, install, open a new PowerShell, run `cgf-converter -usage`, then uninstall and verify PATH is clean. Sandbox state is disposable, so installer bugs can't pollute the dev machine. Avoid testing PATH edits on the actual dev machine — uninstall regressions there are tedious to clean up.
@@ -114,7 +120,7 @@ The pre-release flag on the GitHub Release entry is preserved across dispatch ru
 
 **Commit SHA in builds:** the workflow passes `/p:SourceRevisionId=$GITHUB_SHA` to `dotnet publish`, which stamps the SHA into the assembly's `InformationalVersion`. `cgf-converter -usage` reads this attribute, so CI builds print `v2.0.0+a3f72b1c...` — every reported bug pins to an exact commit. Local builds without a SHA print just `v2.0.0`.
 
-**Code signing:** the exe and the installer are signed through SignPath (Foundation OSS certificate). The job runs in the `production-signing` GitHub environment, which needs a reviewer's approval, and each SignPath request needs another approval in SignPath's UI (two per release: exe, then installer), so the job has a 12 h timeout. See the comments in `release.yml`.
+**Code signing:** the exe and the installer are signed through SignPath (Foundation OSS certificate). The job runs in the `production-signing` GitHub environment, which needs a reviewer's approval, and each SignPath request needs another approval in SignPath's UI (two per release: exe, then installer), so the job has a 12 h timeout. See the comments in `release.yml`. DDS-Unsplitter is bundled unsigned: the Foundation's terms (signpath.org/terms.html) only let a project sign binaries built from its own repository, with one product name and version, but allow unsigned open source ones in a signed installer. To have it signed, DDS-Unsplitter needs a SignPath project of its own.
 
 ## Versioning
 
