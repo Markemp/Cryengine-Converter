@@ -504,21 +504,14 @@ namespace Dolkens.Framework.Extensions
         /// Read a Fixed-Length string from the stream
         /// </summary>
         /// <param name="binaryReader"></param>
-        /// <param name="stringLength">Size of the String</param>
+        /// <param name="stringLength">Size of the String in bytes (some hold junk that isn't text)</param>
         /// <returns></returns>
         public static String ReadFString(this BinaryReader binaryReader, Int32 stringLength)
         {
-            Char[] chars = binaryReader.ReadChars(stringLength);
+            Byte[] bytes = binaryReader.ReadBytes(stringLength);
+            Int32 end = Array.IndexOf(bytes, (Byte)0);
 
-            for (Int32 i = 0; i < stringLength; i++)
-            {
-                if (chars[i] == 0)
-                {
-                    return new String(chars, 0, i);
-                }
-            }
-
-            return new String(chars);
+            return Encoding.UTF8.GetString(bytes, 0, end < 0 ? bytes.Length : end);
         }
 
         public static Byte[] ReadAllBytes(this Stream stream)
