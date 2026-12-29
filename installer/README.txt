@@ -4,6 +4,11 @@ Cryengine Converter
 Cryengine Converter is a command-line tool. It is now installed and (if you
 chose the option during install) added to your PATH.
 
+DDS-Unsplitter comes with it: a small tool that joins textures CryEngine
+splits into several files (texture.dds, .dds.1, .dds.2...). The converter
+does that by itself with -ut for the textures its models use; Cryengine
+Importer for Blender uses DDS-Unsplitter for the others.
+
 QUICK START
 -----------
 

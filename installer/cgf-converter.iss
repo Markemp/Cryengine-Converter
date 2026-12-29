@@ -3,9 +3,11 @@
 ; Build instructions:
 ;   1. Publish the executable first:
 ;        dotnet publish cgf-converter\cgf-converter.csproj -c Release
-;   2. From this directory, compile the installer:
+;   2. Fetch DDS-Unsplitter, which is installed beside it:
+;        powershell -ExecutionPolicy Bypass -File installer\Get-DDSUnsplitter.ps1
+;   3. From this directory, compile the installer:
 ;        iscc cgf-converter.iss
-;   3. Output goes to .\output\cgf-converter-setup-<version>.exe
+;   4. Output goes to .\output\cgf-converter-setup-<version>.exe
 ;
 ; Inno Setup 6.2.0 or newer required (https://jrsoftware.org/isinfo.php).
 
@@ -77,10 +79,12 @@ ArchitecturesInstallIn64BitMode=x64compatible
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "addtopath"; Description: "Add {#MyAppName} to PATH (recommended — required to run cgf-converter from any directory)"; GroupDescription: "Additional tasks:"; Check: not AppDirInPath
+Name: "addtopath"; Description: "Add {#MyAppName} to PATH (recommended — required to run cgf-converter and DDS-Unsplitter from any directory)"; GroupDescription: "Additional tasks:"; Check: not AppDirInPath
 
 [Files]
 Source: "{#PublishDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+; For textures no converted model names: Cryengine Importer (Blender) looks for it beside cgf-converter.exe
+Source: "redist\DDS-Unsplitter.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "README.txt"; DestDir: "{app}"; Flags: ignoreversion
 
