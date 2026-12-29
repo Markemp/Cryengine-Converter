@@ -1,5 +1,6 @@
 ﻿using CgfConverter.Models.Structs;
 using CgfConverterTests.TestUtilities;
+using Dolkens.Framework.Extensions;
 using Extensions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.IO;
@@ -29,6 +30,20 @@ public class BinaryReaderExtensionsTests
 
         Assert.AreEqual(new IRGBA(1f, 64 / 255f, 0f, 1f), reader.ReadIRGB());
         Assert.AreEqual(3, reader.BaseStream.Position);
+    }
+
+    [TestMethod]
+    public void ReadFString_TakesItsLengthInBytes_WhateverTheyHold()
+    {
+        // MWO's rivercity_duct_long.cgf: junk that isn't text in its first scene property, then a good one
+        byte[] junk = [0xD0, 0x5B, 0xD8, 0x8C, 0, 0, 0, 0];
+        byte[] accented = [.. "é"u8, (byte)'a', 0, 0, 0, 0, 0];
+        using var reader = new BinaryReader(new MemoryStream([.. junk, .. accented, .. "12345678"u8]));
+
+        reader.ReadFString(8);
+        Assert.AreEqual(8, reader.BaseStream.Position);
+        Assert.AreEqual("éa", reader.ReadFString(8));
+        Assert.AreEqual("12345678", reader.ReadFString(8));
     }
 
     [TestMethod]
