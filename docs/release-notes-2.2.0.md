@@ -26,9 +26,9 @@ Released alongside [Cryengine Importer 4.0](https://github.com/Markemp/Cryengine
 
 - Material serializers are built once instead of leaking an assembly per `.mtl` (#296), and `-ut` combines each texture once per run (#297). A batch of the Carrack's 100 largest models now peaks at about 1.4 GB.
 
-## Textures (DDS-Unsplitter 1.3.1)
+## Textures (DDS-Unsplitter 1.4.0)
 
-- Uses DDS-Unsplitter 1.3.1 (#292, #304). **1.3.0 and earlier could combine a texture with the files of others whose names start the same** (`glass_screen_1_a_mask` took `_mask_b`'s), overwriting it with no backup. Textures combined by older versions may be damaged: restore from a `.dds.0` if there is one, otherwise extract them from the game again.
+- Uses DDS-Unsplitter 1.4.0 (#292, #304), and the installer now installs its `DDS-Unsplitter.exe` too (#313): the Blender add-on uses it for split textures that no model names. **1.3.0 and earlier could combine a texture with the files of others whose names start the same** (`glass_screen_1_a_mask` took `_mask_b`'s), overwriting it with no backup. Textures combined by older versions may be damaged: restore from a `.dds.0` if there is one, otherwise extract them from the game again.
 - Combined `_ddna` normal maps keep their gloss in a sibling `_ddna_gloss.dds`.
 
 **Full Changelog**: https://github.com/Markemp/Cryengine-Converter/compare/v2.1.2...v2.2.0

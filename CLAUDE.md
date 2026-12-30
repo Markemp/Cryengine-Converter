@@ -141,7 +141,7 @@ When making changes, consider whether a version bump is appropriate:
 ### Key Dependencies
 - .NET 10 (`TargetFramework` set once in `Directory.Build.props`)
 - BCnEncoder.Net (DDS decoding/encoding for texture conversion)
-- DDSUnsplitter 1.3.1 (combines split `.dds.N` textures for `-ut`; same author). Before 1.3.1 it also took the files of textures whose names start with the one combined (`mask` and `mask_b`), mixing them
+- DDSUnsplitter 1.4.0 (combines split `.dds.N` textures for `-ut`; same author). Before 1.3.1 it also took the files of textures whose names start with the one combined (`mask` and `mask_b`), mixing them
 - Newtonsoft.Json (glTF serialization)
 - Microsoft.XmlSerializer.Generator (Collada performance optimization)
 
