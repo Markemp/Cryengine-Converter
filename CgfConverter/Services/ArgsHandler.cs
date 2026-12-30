@@ -347,6 +347,7 @@ public sealed class ArgsHandler
         Console.WriteLine("  <input>              .cgf .cga .chr .skin .anim .soc .caf .dba file(s), or leveldata.xml (terrain).");
         Console.WriteLine("                       Wildcards are allowed, e.g. *.cga. Repeat for more files.");
         Console.WriteLine("  @<listfile>          A UTF-8 text file of inputs, one per line. Blank lines and lines starting with # are ignored.");
+        Console.WriteLine("                       In PowerShell, quote it: \"@files.txt\".");
         Console.WriteLine("  -infile <input>      Same as a bare <input> (also -inputfile).");
         Console.WriteLine("  -gamedir <dir>       The game's root folder, where the .pak files were extracted (it holds Objects/, Textures/...).");
         Console.WriteLine("                       Highly recommended: materials and textures are found relative to it. Defaults to the current");
