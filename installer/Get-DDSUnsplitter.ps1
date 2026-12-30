@@ -4,7 +4,7 @@
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'  # The progress bar slows Windows PowerShell's downloads down a lot
-$Sha256 = 'A283DC69A074893292452DD7852221291D2DA354C870F381B446DEBBB58D3182'  # 1.3.1
+$Sha256 = '6C2693718A587FD9D594261EA4AA4744B287BDA5C9FC68DEE9E02133CAFE3CDD'  # 1.4.0
 
 [xml]$project = Get-Content "$PSScriptRoot\..\CgfConverter\CgfConverter.csproj"
 $version = $project.SelectSingleNode("//PackageReference[@Include='DDSUnsplitter']").Version
