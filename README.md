@@ -185,6 +185,7 @@ Input
   <input>              .cgf .cga .chr .skin .anim .soc .caf .dba file(s), or leveldata.xml (terrain).
                        Wildcards are allowed, e.g. *.cga. Repeat for more files.
   @<listfile>          A UTF-8 text file of inputs, one per line. Blank lines and lines starting with # are ignored.
+                       In PowerShell, quote it: "@files.txt".
   -infile <input>      Same as a bare <input> (also -inputfile).
   -gamedir <dir>       The game's root folder, where the .pak files were extracted (it holds Objects/, Textures/...).
                        Highly recommended: materials and textures are found relative to it. Defaults to the current
