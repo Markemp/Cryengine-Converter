@@ -97,13 +97,13 @@ You'll need a Cryengine game with the `.pak` files extracted (use [7-Zip](https:
 PS> cgf-converter <asset-file> -gamedir <path-to-data-directory>
 ```
 
-Concrete example, converting an Adder mech body part from MechWarrior Online:
+Concrete example, converting River City's truck from MechWarrior Online:
 
 ```powershell
-PS D:\depot\mwo\Objects\mechs\adder\body> cgf-converter adder_torso.cga -gamedir D:\depot\mwo
+PS D:\depot\mwo\Objects\environments\city\rivercity_truck> cgf-converter rivercity_truck.cgf -gamedir D:\depot\mwo
 ```
 
-This produces `adder_torso.usda` next to the source file, ready to import into Blender via **File → Import → Universal Scene Description**.
+This produces `rivercity_truck.usda` next to the source file, ready to import into Blender via **File → Import → Universal Scene Description**.
 
 > **The single most important argument is `-gamedir`.** Cryengine assets reference materials and textures using paths *relative to the data directory*. Without `-gamedir`, the converter can't find them and falls back to default materials. Pass it on every conversion. (`-objectdir` and `-datadir` are older names for it and still work.)
 
@@ -134,11 +134,11 @@ PS> Get-ChildItem -Recurse -Include *.cga,*.cgf,*.chr,*.skin |
       ForEach-Object { cgf-converter $_.FullName -gamedir D:\depot\mwo }
 ```
 
-Starting the converter once per file is slow. It's faster to list the files in a text file, one per line, and convert them in one run with `@`:
+Starting the converter once per file is slow. It's faster to list the files in a text file, one per line, and convert them in one run with `@` (PowerShell needs the quotes):
 
 ```powershell
 PS> Get-ChildItem -Recurse -Include *.cga,*.cgf | ForEach-Object FullName | Set-Content files.txt
-PS> cgf-converter @files.txt -gamedir D:\depot\mwo
+PS> cgf-converter "@files.txt" -gamedir D:\depot\mwo
 ```
 
 > **Heads up:** running this on the entire `Objects` folder of a real Cryengine game will produce tens of gigabytes of output and take an hour or more. Pick the subdirectory you actually need.
@@ -239,7 +239,7 @@ Run `cgf-converter -usage` for the always-current list.
 
 ## Tutorial videos
 
-A new v2 tutorial series is in production. The earlier 2017 series uses an older version of the tool (Collada-only, no animation) and shouldn't be used as a guide for v2 workflows — but the asset extraction and Blender setup parts are still relevant:
+New videos covering 2.2 and Cryengine Importer 4.0 will follow their release. The 2017 series uses an older version of the tool (Collada-only, no animation) and shouldn't be used as a guide for v2 workflows — but the asset extraction and Blender setup parts are still relevant:
 
 - [Original Part 1: Converting CryEngine Files](https://www.youtube.com/watch?v=6WoA2ubTZ0k) (2017)
 - [Original Part 2: Bulk Convert and Import Mechs / Prefabs](https://www.youtube.com/watch?v=oBJzNdzFIxM) (2017)
