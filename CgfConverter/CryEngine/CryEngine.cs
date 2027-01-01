@@ -1504,6 +1504,7 @@ public partial class CryEngine
             Indices = skinMesh.Indices,
             Colors = skinMesh.Colors,
             VertUVs = skinMesh.VertsUvs,
+            UVs2 = skinMesh.UVs2,
             Normals = skinMesh.Normals,
             Tangents = skinMesh.QTangents ?? skinMesh.Tangents,
             BoneMappings = skinMesh.BoneMappings

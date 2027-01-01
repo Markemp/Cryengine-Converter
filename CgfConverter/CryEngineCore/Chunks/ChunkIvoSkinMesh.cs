@@ -11,6 +11,7 @@ public class ChunkIvoSkinMesh : Chunk
     public required List<MeshSubset> MeshSubsets { get; set; } = [];
     public required Datastream<uint> Indices { get; set; }
     public Datastream<VertUV>? VertsUvs { get; set; }
+    public Datastream<UV>? UVs2 { get; set; }
     public Datastream<Vector3>? Normals { get; set; }
     public Datastream<Quaternion>? Tangents { get; set; }
     public Datastream<Quaternion>? BiTangents { get; set; }

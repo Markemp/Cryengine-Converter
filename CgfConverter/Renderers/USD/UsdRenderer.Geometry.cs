@@ -341,6 +341,7 @@ public partial class UsdRenderer
             // This is critical for Ivo format where geometry is shared across nodes
             var vertices = new List<Vector3>();
             var uvList = new List<UV>();
+            var uv2List = new List<UV>();
             var colorList = new List<IRGBA>();
             var normalsList = new List<Vector3>();
 
@@ -363,6 +364,8 @@ public partial class UsdRenderer
                     uvList.Add(vertUv.UV);
                     colorList.Add(vertUv.Color);
 
+                    if (uvs2 is not null)
+                        uv2List.Add(uvs2.Data[i]);
                     if (hasNormals)
                         normalsList.Add(normals!.Data[i]);
                 }
@@ -401,6 +404,8 @@ public partial class UsdRenderer
 
             // Add UVs from VertUV
             meshPrim.Attributes.Add(new UsdTexCoordsList("st", uvList));
+            if (uvs2 is not null)
+                meshPrim.Attributes.Add(new UsdTexCoordsList("st2", uv2List));
 
             if (hasNormals)
             {

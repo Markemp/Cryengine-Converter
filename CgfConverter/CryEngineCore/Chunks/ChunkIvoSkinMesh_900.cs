@@ -123,15 +123,35 @@ internal sealed class ChunkIvoSkinMesh_900 : ChunkIvoSkinMesh
                     VertsUvs = vertUVs;
                     b.AlignTo(8);
                     break;
+                case DatastreamType.IVOUVS2:
+                    bytesPerElement = b.ReadUInt32();
+                    if (bytesPerElement == 4)
+                    {
+                        Datastream<UV> uvs2 = new(
+                            DatastreamType.IVOUVS2,
+                            meshDetails.NumberOfVertices,
+                            bytesPerElement,
+                            new UV[meshDetails.NumberOfVertices]);
+                        for (int i = 0; i < meshDetails.NumberOfVertices; i++)
+                        {
+                            uvs2.Data[i] = b.ReadUV(InputType.Half);
+                        }
+                        UVs2 = uvs2;
+                    }
+                    else
+                    {
+                        SkipBytes(b, bytesPerElement * meshDetails.NumberOfVertices);
+                    }
+                    b.AlignTo(8);
+                    break;
                 case DatastreamType.IVONORMALS:
-                case DatastreamType.IVONORMALS2:
                     bytesPerElement = b.ReadUInt32();
                     if (bytesPerElement == 4)
                     {
                         // 4-byte format: single u32 packed unit vector (15-15-1-1 bit layout).
                         // Same encoding as IVOQTANGENTS individual vectors.
                         Datastream<Vector3> ivoNormals = new(
-                            DatastreamType.IVONORMALS2,
+                            DatastreamType.IVONORMALS,
                             meshDetails.NumberOfVertices,
                             bytesPerElement,
                             new Vector3[meshDetails.NumberOfVertices]);
@@ -145,7 +165,7 @@ internal sealed class ChunkIvoSkinMesh_900 : ChunkIvoSkinMesh
                     else if (bytesPerElement == 12)
                     {
                         Datastream<Vector3> ivoNormals = new(
-                            DatastreamType.IVONORMALS2,
+                            DatastreamType.IVONORMALS,
                             meshDetails.NumberOfVertices,
                             bytesPerElement,
                             new Vector3[meshDetails.NumberOfVertices]);
