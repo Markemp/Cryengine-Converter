@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using CgfConverter.Models.Materials;
+using CgfConverter.Models.Structs;
 using Extensions;
 
 namespace CgfConverter.Renderers;
@@ -16,6 +17,22 @@ internal static class RendererUtilities
     /// and centre); other games (KCD2) store it in units.</summary>
     internal static Vector3 UnpackVertex(Vector3 stored, bool packed, Vector3 halfSize, Vector3 center) =>
         packed ? stored * halfSize + center : stored;
+
+    /// <summary>Whether a material's vertex colours hold the UVs of its decal map (Star Citizen's outfits).
+    /// Those that keep wear and dirt there have no room for them.</summary>
+    internal static bool HasDecalUvs(Material? material) =>
+        material?.Shader?.Equals("LayerBlend_V2", StringComparison.OrdinalIgnoreCase) == true &&
+        material.StringGenMask?.Split('%') is { } flags &&
+        flags.Contains("DECALS") && !flags.Contains("WEAR_DIRT_AO_VERTEX");
+
+    /// <summary>The decal UV in a vertex colour: blue, green and red are two 12-bit numbers, U then V,
+    /// each from -2.5 to 1.5 (V upwards, so stored here from -0.5 to 3.5 down).</summary>
+    internal static UV UnpackDecalUv(IRGBA color)
+    {
+        static int Byte(float channel) => (int)MathF.Round(channel * 255);
+        int packed = Byte(color.R) | Byte(color.G) << 8 | Byte(color.B) << 16;
+        return new((packed >> 12) / 1024f - 2.5f, (packed & 0xFFF) / 1024f - 0.5f);
+    }
 
     internal static FileInfo FormatOutputFileName(
         this Args args,

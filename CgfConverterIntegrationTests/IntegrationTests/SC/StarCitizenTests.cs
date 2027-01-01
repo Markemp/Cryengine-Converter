@@ -275,6 +275,25 @@ public class StarCitizenTests
         Assert.AreEqual(points.Count, hull.Attributes.OfType<UsdTexCoordsList>().First(x => x.Name == "st2").Values.Count);
     }
 
+    [TestMethod]
+    public void OdysseyUndersuit_Usd_DecalUvsAreKept()
+    {
+        // LayerBlend_V2's %DECALS: the decal map has UVs of its own, packed in the vertex colour (#209)
+        var suit = Descendants(RenderUsd(@"Objects\Characters\Human\male_v7\armor\rsi\odyssey\m_rsi_odyssey_undersuit_01.skin").Prims[0]).OfType<UsdMesh>().Single();
+        var uvs = suit.Attributes.OfType<UsdTexCoordsList>().Single(x => x.Name == "st_decal").Values;
+
+        Assert.AreEqual(suit.Attributes.OfType<UsdPointsList>().First().Values.Count, uvs.Count);
+        Assert.IsTrue(uvs.All(x => x.U is > -0.01f and < 1.01f && x.V is > -0.01f and < 1.01f));
+    }
+
+    [TestMethod]
+    public void AEGS_Avenger_Usd_VertexColoursWithNoDecalsAreNotUvs()
+    {
+        var ship = Descendants(RenderUsd(@"objects\spaceships\ships\AEGS\Avenger\AEGS_Avenger.cga").Prims[0]).OfType<UsdMesh>();
+
+        Assert.IsFalse(ship.Any(x => x.Attributes.Any(a => a.Name == "st_decal")));
+    }
+
     private static IEnumerable<UsdPrim> Descendants(UsdPrim prim) => prim.Children.SelectMany(Descendants).Prepend(prim);
 
     // ===== CRUS Spirit Exterior (.cga) — large CGA with hardpoint hierarchy =====
