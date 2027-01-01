@@ -211,7 +211,7 @@ public enum DatastreamType : uint
     VERTSUVS,   // 0x0F
     NUMTYPES,
     IVONORMALS = 0x9CF3F615,
-    IVONORMALS2 = 0x38A581FE,           // ResourceFiles\SC\ivo\new_skin_format\Avenger_Landing_Gear\AEGS_Vanguard_LandingGear_Front.skinm
+    IVOUVS2 = 0x38A581FE,               // Second UV map, two half floats.  ResourceFiles\SC\ivo\new_skin_format\Avenger_Landing_Gear\AEGS_Vanguard_LandingGear_Front.skinm
     IVOCOLORS2 = 0xD9EED421,           // Objects\Characters\Human\male_v7\armor\ccc\m_ccc_vanduul_helmet_01.skinm
     IVOINDICES = 0xEECDC168,
     IVOTANGENTS = 0xB95E9A1B,

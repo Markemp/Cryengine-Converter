@@ -7,6 +7,7 @@ Released alongside [Cryengine Importer 4.0](https://github.com/Markemp/Cryengine
 - **`-animdb <database>`**: convert only the animation databases you choose (repeatable, implies `-anim`), instead of every database a `.chrparams` lists. It also takes loose `.caf` clips and wildcards (`<folder>/*.caf`), e.g. a KCD2 cutscene's folder. Clips chosen this way always get their own `<model>_anim_<clip>.usda`, leaving the model's file alone (#285, #293, #301).
 - **`-keepext`**: a `.chr` or `.skin` writes `<name>.chr.usda` / `<name>.skin.usda`, so it no longer overwrites a `.cgf`/`.cga` of the same name (351 Star Citizen models share one) (#291).
 - **Star Citizen**: vertex colours are written correctly (paint wear, cavity AO), and `-ut` combines every material layer's textures, not only those in the USD (#289).
+- **Star Citizen's second UV map**: models that have one (many ships, some hair) get it in USD as `primvars:st2`.
 - **Misplaced models**: a `.cgf` with a single mesh is written at its origin, as the game loads it. Its node's position in the file, often left over from the artist's scene, put some models hundreds of metres out of place in levels and turned others on their side (about 600 of MWO's models). Convert affected models again (#311).
 - **Models that failed with "output char buffer is too small"** convert: some files hold junk where text is expected (MWO's `rivercity_duct_long.cgf` and River City's river walls) (#312).
 - **`.anm` clips** (animated `.cga` parts: Crysis 3 doors and machines, MWO weapon recoil and pod doors): with `-anim`, an older `.cga` with clips gets a skeleton of its nodes, each part bound to its own, and its clips as animations, in USD output only (#307).
@@ -14,6 +15,7 @@ Released alongside [Cryengine Importer 4.0](https://github.com/Markemp/Cryengine
 
 ## Fixes
 
+- Star Citizen ship hulls (and some hair) get their real normals: their second UV map was read as normals, which left panels blotchy and canopies milky. **Convert affected ships again.**
 - Star Citizen animations: packed positions are read one axis after another, and key frames from the time header's bitmask. Landing gear and other parts no longer come apart in mid-animation (#298, #299).
 - KCD2 models are no longer 6–12× too large: vertices are scaled to the bounding box only when Star Citizen packed them (#302). **Reconvert KCD2 models converted with 2.1.x by hand.**
 - Crysis 3: split textures (no bare `.dds`, the header in `.dds.0`) are named as the combined `.dds` with `-ut`, not as `.dds.1`, which Blender can't read (#306).

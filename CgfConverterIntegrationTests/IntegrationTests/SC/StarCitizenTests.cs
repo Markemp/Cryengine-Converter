@@ -9,8 +9,10 @@ using CgfConverter.Renderers.USD.Models;
 using CgfConverterTests.TestUtilities;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Numerics;
 using System.Threading;
 
 namespace CgfConverterTests.IntegrationTests;
@@ -250,6 +252,30 @@ public class StarCitizenTests
         Assert.IsNotNull(materialsScope);
         Assert.IsTrue(materialsScope.Children.Count > 0);
     }
+
+    [TestMethod]
+    public void AEGS_Avenger_Usd_NormalsFollowTheFacesAndSecondUvsAreKept()
+    {
+        var usdDoc = RenderUsd(@"objects\spaceships\ships\AEGS\Avenger\AEGS_Avenger.cga");
+
+        var hull = Descendants(usdDoc.Prims[0]).OfType<UsdMesh>()
+            .MaxBy(x => x.Attributes.OfType<UsdPointsList>().First().Values.Count)!;
+        var points = hull.Attributes.OfType<UsdPointsList>().First().Values;
+        var corners = hull.Attributes.OfType<UsdIntList>().First(x => x.Name == "faceVertexIndices").Values;
+        var normals = hull.Attributes.OfType<UsdNormalsList>().First().Values;
+
+        float agreement = 0, area = 0;
+        for (int i = 0; i < corners.Count; i += 3)
+        {
+            var face = Vector3.Cross(points[corners[i + 1]] - points[corners[i]], points[corners[i + 2]] - points[corners[i]]);
+            agreement += Vector3.Dot(face, normals[i] + normals[i + 1] + normals[i + 2]) / 3;
+            area += face.Length();
+        }
+        Assert.IsTrue(agreement / area > 0.9f, $"{hull.Name}: {agreement / area}");
+        Assert.AreEqual(points.Count, hull.Attributes.OfType<UsdTexCoordsList>().First(x => x.Name == "st2").Values.Count);
+    }
+
+    private static IEnumerable<UsdPrim> Descendants(UsdPrim prim) => prim.Children.SelectMany(Descendants).Prepend(prim);
 
     // ===== CRUS Spirit Exterior (.cga) — large CGA with hardpoint hierarchy =====
 
