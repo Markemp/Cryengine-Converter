@@ -406,6 +406,9 @@ public partial class UsdRenderer
             meshPrim.Attributes.Add(new UsdTexCoordsList("st", uvList));
             if (uvs2 is not null)
                 meshPrim.Attributes.Add(new UsdTexCoordsList("st2", uv2List));
+            if (_cryData.Materials.TryGetValue(nodeChunk.MaterialFileName, out var materials) &&
+                (subsets ?? []).Any(x => RendererUtilities.HasDecalUvs(materials?.SubMaterials?.ElementAtOrDefault(x.MatID))))
+                meshPrim.Attributes.Add(new UsdTexCoordsList("st_decal", [.. colorList.Select(RendererUtilities.UnpackDecalUv)]));
 
             if (hasNormals)
             {

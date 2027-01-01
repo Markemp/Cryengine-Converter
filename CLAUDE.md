@@ -209,6 +209,8 @@ Cryengine uses Z-up coordinate system. Collada output preserves Z-up. Transform 
 
 `#ivo` stream `0x38A581FE` (`IVOUVS2`) is a second UV map (two half floats a vertex), not normals, which is how it was read until 2.2: ship hulls came out with random ones. It's on about 7% of ship files. Only the USD renderer writes it (`primvars:st2`); Collada and glTF leave it out.
 
+Star Citizen's outfits (`LayerBlend_V2` materials with `%DECALS`) have a UV map for their decals packed in the vertex colour: `b << 16 | g << 8 | r` is two 12-bit numbers, U then V, each `n / 1024 - 2.5` (V upwards). The USD renderer writes it as `primvars:st_decal` (`RendererUtilities.UnpackDecalUv`); `displayColor` stays as stored.
+
 Star Citizen packs VertsUVs vertices into -1..1 of the mesh's bounding box (`#ivo` files, and CrCh streams flagged 257): the renderers scale them back (`RendererUtilities.UnpackVertex`). Other games store them in units: KCD2 uses VertsUVs for about half its static models (16-byte half floats), and scaling those blew a house's merged mesh up 6-12 times and shifted small props by their box's centre. `Datastream.PackedVertices` records which.
 
 ### Binary XML (CryXmlB)
