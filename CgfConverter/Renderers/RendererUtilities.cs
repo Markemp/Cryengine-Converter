@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
@@ -32,6 +33,21 @@ internal static class RendererUtilities
         static int Byte(float channel) => (int)MathF.Round(channel * 255);
         int packed = Byte(color.R) | Byte(color.G) << 8 | Byte(color.B) << 16;
         return new((packed >> 12) / 1024f - 2.5f, (packed & 0xFFF) / 1024f - 0.5f);
+    }
+
+    /// <summary>The submaterial a subset's MatID means: a .mtl without submaterials (read as its own only one) is
+    /// the material of all of them.</summary>
+    internal static int SubmaterialIndex(Material? material, int matId) =>
+        material?.SubMaterials is [var only] && ReferenceEquals(only, material) ? 0 : matId;
+
+    /// <summary>Each face's body zone, for a Star Citizen body or outfit cut into the pieces the game hides under
+    /// other clothes (a zone is the subset's NodeParentIndex, its place in the file's order of zone names, which
+    /// aren't stored); null for a mesh in one piece.</summary>
+    internal static List<int>? FaceZones(IReadOnlyCollection<MeshSubset> subsets)
+    {
+        if (subsets.Select(x => x.NodeParentIndex).Distinct().Count() < 2)
+            return null;
+        return [.. subsets.SelectMany(x => Enumerable.Repeat((int)(x.NodeParentIndex ?? 0), x.NumIndices / 3))];
     }
 
     internal static FileInfo FormatOutputFileName(

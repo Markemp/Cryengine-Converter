@@ -261,8 +261,9 @@ public partial class UsdRenderer
                 var index = subset.MatID;
 
                 // Bounds check for material lookup
-                if (!_cryData.Materials.TryGetValue(nodeChunk.MaterialFileName, out var material) ||
-                    material?.SubMaterials is null ||
+                _cryData.Materials.TryGetValue(nodeChunk.MaterialFileName, out var material);
+                index = RendererUtilities.SubmaterialIndex(material, index);
+                if (material?.SubMaterials is null ||
                     index < 0 || index >= material.SubMaterials.Length)
                 {
                     Log.D($"Mesh[{nodeChunk.Name}]: Material index {index} out of bounds or material not found.");
@@ -409,6 +410,8 @@ public partial class UsdRenderer
             if (_cryData.Materials.TryGetValue(nodeChunk.MaterialFileName, out var materials) &&
                 (subsets ?? []).Any(x => RendererUtilities.HasDecalUvs(materials?.SubMaterials?.ElementAtOrDefault(x.MatID))))
                 meshPrim.Attributes.Add(new UsdTexCoordsList("st_decal", [.. colorList.Select(RendererUtilities.UnpackDecalUv)]));
+            if (RendererUtilities.FaceZones([.. subsets ?? []]) is { } zones)
+                meshPrim.Attributes.Add(new UsdIntList("primvars:zone", zones, "uniform"));
 
             if (hasNormals)
             {
@@ -437,8 +440,9 @@ public partial class UsdRenderer
                 int subsetNumFaces = (int)subset.NumIndices / 3;
 
                 // Bounds check for material lookup
-                if (!_cryData.Materials.TryGetValue(nodeChunk.MaterialFileName, out var material) ||
-                    material?.SubMaterials is null ||
+                _cryData.Materials.TryGetValue(nodeChunk.MaterialFileName, out var material);
+                index = RendererUtilities.SubmaterialIndex(material, index);
+                if (material?.SubMaterials is null ||
                     index < 0 || index >= material.SubMaterials.Length)
                 {
                     Log.D($"Mesh[{nodeChunk.Name}]: Material index {index} out of bounds or material not found.");
