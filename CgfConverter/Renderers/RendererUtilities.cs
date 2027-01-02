@@ -35,6 +35,11 @@ internal static class RendererUtilities
         return new((packed >> 12) / 1024f - 2.5f, (packed & 0xFFF) / 1024f - 0.5f);
     }
 
+    /// <summary>The submaterial a subset's MatID means: a .mtl without submaterials (read as its own only one) is
+    /// the material of all of them.</summary>
+    internal static int SubmaterialIndex(Material? material, int matId) =>
+        material?.SubMaterials is [var only] && ReferenceEquals(only, material) ? 0 : matId;
+
     /// <summary>Each face's body zone, for a Star Citizen body or outfit cut into the pieces the game hides under
     /// other clothes (a zone is the subset's NodeParentIndex, its place in the file's order of zone names, which
     /// aren't stored); null for a mesh in one piece.</summary>

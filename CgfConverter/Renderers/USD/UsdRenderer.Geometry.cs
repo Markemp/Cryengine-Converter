@@ -261,8 +261,9 @@ public partial class UsdRenderer
                 var index = subset.MatID;
 
                 // Bounds check for material lookup
-                if (!_cryData.Materials.TryGetValue(nodeChunk.MaterialFileName, out var material) ||
-                    material?.SubMaterials is null ||
+                _cryData.Materials.TryGetValue(nodeChunk.MaterialFileName, out var material);
+                index = RendererUtilities.SubmaterialIndex(material, index);
+                if (material?.SubMaterials is null ||
                     index < 0 || index >= material.SubMaterials.Length)
                 {
                     Log.D($"Mesh[{nodeChunk.Name}]: Material index {index} out of bounds or material not found.");
@@ -439,8 +440,9 @@ public partial class UsdRenderer
                 int subsetNumFaces = (int)subset.NumIndices / 3;
 
                 // Bounds check for material lookup
-                if (!_cryData.Materials.TryGetValue(nodeChunk.MaterialFileName, out var material) ||
-                    material?.SubMaterials is null ||
+                _cryData.Materials.TryGetValue(nodeChunk.MaterialFileName, out var material);
+                index = RendererUtilities.SubmaterialIndex(material, index);
+                if (material?.SubMaterials is null ||
                     index < 0 || index >= material.SubMaterials.Length)
                 {
                     Log.D($"Mesh[{nodeChunk.Name}]: Material index {index} out of bounds or material not found.");
