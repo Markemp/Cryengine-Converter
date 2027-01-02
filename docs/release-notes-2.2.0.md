@@ -9,6 +9,7 @@ Released alongside [Cryengine Importer 4.0](https://github.com/Markemp/Cryengine
 - **Star Citizen**: vertex colours are written correctly (paint wear, cavity AO), and `-ut` combines every material layer's textures, not only those in the USD (#289).
 - **Star Citizen's second UV map**: models that have one (many ships, some hair) get it in USD as `primvars:st2`.
 - **Star Citizen outfits' decals** (badges, labels, stitching): their own UV map, packed in the vertex colours, is unpacked into USD as `primvars:st_decal` (#209).
+- **Star Citizen's body zones**: bodies and outfits cut into the pieces the game hides under other clothes get each face's zone number in USD as `primvars:zone`.
 - **Misplaced models**: a `.cgf` with a single mesh is written at its origin, as the game loads it. Its node's position in the file, often left over from the artist's scene, put some models hundreds of metres out of place in levels and turned others on their side (about 600 of MWO's models). Convert affected models again (#311).
 - **Models that failed with "output char buffer is too small"** convert: some files hold junk where text is expected (MWO's `rivercity_duct_long.cgf` and River City's river walls) (#312).
 - **`.anm` clips** (animated `.cga` parts: Crysis 3 doors and machines, MWO weapon recoil and pod doors): with `-anim`, an older `.cga` with clips gets a skeleton of its nodes, each part bound to its own, and its clips as animations, in USD output only (#307).

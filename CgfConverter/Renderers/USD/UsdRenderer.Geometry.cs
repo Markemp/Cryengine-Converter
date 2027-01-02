@@ -409,6 +409,8 @@ public partial class UsdRenderer
             if (_cryData.Materials.TryGetValue(nodeChunk.MaterialFileName, out var materials) &&
                 (subsets ?? []).Any(x => RendererUtilities.HasDecalUvs(materials?.SubMaterials?.ElementAtOrDefault(x.MatID))))
                 meshPrim.Attributes.Add(new UsdTexCoordsList("st_decal", [.. colorList.Select(RendererUtilities.UnpackDecalUv)]));
+            if (RendererUtilities.FaceZones([.. subsets ?? []]) is { } zones)
+                meshPrim.Attributes.Add(new UsdIntList("primvars:zone", zones, "uniform"));
 
             if (hasNormals)
             {
